@@ -191,7 +191,9 @@ paquets DEB, RPM, Flatpak et AppImage sur la release GitHub correspondante.
 
 ## Licences
 
-Code sous licence MIT. Slint est sous licence GPL-3.0 / Royalty-free /
+![License: GPL v3](https://img.shields.io/badge/license-GPLv3-blue).
+
+Slint est sous licence GPL-3.0 / Royalty-free /
 Commercial au choix. L'utilisation de l'application compilée avec la
 bibliothèque Slint est couverte par la licence Royalty-free de Slint pour
-les applications libres ; voir https://slint.dev/licensing.
+les applications libres ; voir [Slint](https://slint.dev/licensing).
