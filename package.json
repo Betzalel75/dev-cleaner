@@ -1,0 +1,19 @@
+{
+  "name": "dev-cleaner",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Nettoyage des artefacts de développement",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Betzalel75/dev-cleaner.git"
+  },
+  "devDependencies": {
+    "@semantic-release/changelog": "^6.0.3",
+    "@semantic-release/commit-analyzer": "^13.0.1",
+    "@semantic-release/exec": "^7.0.3",
+    "@semantic-release/git": "^10.0.1",
+    "@semantic-release/github": "^11.0.0",
+    "@semantic-release/release-notes-generator": "^14.1.0",
+    "semantic-release": "^24.2.3"
+  }
+}

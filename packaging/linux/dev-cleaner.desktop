@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=dev-cleaner
+Comment=Nettoyer les artefacts de développement
+Exec=dev-cleaner
+Icon=dev-cleaner
+Terminal=false
+Categories=Development;
+Keywords=clean;cache;build;artifacts;developer;
+StartupNotify=true
+StartupWMClass=dev-cleaner

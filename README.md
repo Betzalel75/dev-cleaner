@@ -38,8 +38,14 @@ cargo build --release
 # → target/release/dev-cleaner
 ```
 
-Un binaire Linux x86_64 précompilé est fourni dans [`bin/`](bin/) pour
-essayer sans compiler.
+### Paquets Linux
+
+Les releases GitHub fournissent les paquets suivants :
+
+- **DEB** : `sudo apt install ./dev-cleaner_<version>_amd64.deb`
+- **RPM** : `sudo dnf install ./dev-cleaner-<version>-1.x86_64.rpm`
+- **Flatpak** : `flatpak install --user ./dev-cleaner-<version>-x86_64.flatpak`
+- **AppImage** : `chmod +x dev-cleaner-<version>-x86_64.AppImage` puis exécution directe.
 
 ### Lancement
 
@@ -176,6 +182,12 @@ Règles de sécurité du parcours : profondeur maximale 12, liens symboliques
 ignorés, `.git`/`.venv`/`.idea`/`.vscode` jamais explorés, et l'intérieur
 des artefacts n'est jamais exploré (un projet dans un `node_modules` n'est
 pas un projet).
+
+## Release
+
+Les releases sont créées par semantic-release à partir des commits
+conventionnels sur `master`. Le workflow GitHub Actions publie ensuite les
+paquets DEB, RPM, Flatpak et AppImage sur la release GitHub correspondante.
 
 ## Licences
 
