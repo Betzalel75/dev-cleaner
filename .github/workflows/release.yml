@@ -21,7 +21,7 @@ jobs:
       published: ${{ steps.release.outputs.published }}
       version: ${{ steps.release.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
 
@@ -40,36 +40,34 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BEFORE="$(git tag --list 'v*' --sort=-v:refname | head -n 1 || true)"
           npx semantic-release
-          TAG="$(git tag --points-at HEAD | head -n 1)"
-          if [ -n "$TAG" ]; then
+          AFTER="$(git tag --list 'v*' --sort=-v:refname | head -n 1 || true)"
+          if [ -n "$AFTER" ] && [ "$AFTER" != "$BEFORE" ]; then
             echo "published=true" >> "$GITHUB_OUTPUT"
-            echo "version=${TAG#v}" >> "$GITHUB_OUTPUT"
+            echo "version=${AFTER#v}" >> "$GITHUB_OUTPUT"
           else
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
 
-  build-packages:
+  build-binary:
     needs: semantic-release
     if: needs.semantic-release.outputs.published == 'true'
     runs-on: ubuntu-latest
-    env:
-      VERSION: ${{ needs.semantic-release.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
           ref: v${{ needs.semantic-release.outputs.version }}
 
-      - name: Install system dependencies
+      - name: Install build dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends \
-            curl ca-certificates dpkg-dev rpm pkg-config \
+            pkg-config \
             libfontconfig1-dev libfreetype6-dev \
             libxkbcommon-dev libxkbcommon-x11-dev libxcb1-dev \
-            libxcb-shape0-dev libxcb-xkb-dev libxcb-render0-dev \
-            flatpak flatpak-builder
+            libxcb-shape0-dev libxcb-xkb-dev libxcb-render0-dev
 
       - uses: dtolnay/rust-toolchain@stable
 
@@ -78,14 +76,93 @@ jobs:
       - name: Build release binary
         run: cargo build --release --locked
 
+      - uses: actions/upload-artifact@v6
+        with:
+          name: dev-cleaner-binary
+          path: target/release/dev-cleaner
+          retention-days: 1
+
+  build-deb:
+    needs: [semantic-release, build-binary]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.semantic-release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: v${{ needs.semantic-release.outputs.version }}
+
+      - uses: actions/download-artifact@v6
+        with:
+          name: dev-cleaner-binary
+          path: target/release
+
       - name: Build DEB
-        run: bash packaging/build.sh deb "$VERSION"
+        run: |
+          chmod +x target/release/dev-cleaner
+          bash packaging/build.sh deb "$VERSION"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: dev-cleaner-deb
+          path: dist/*.deb
+          if-no-files-found: error
+
+  build-rpm:
+    needs: [semantic-release, build-binary]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.semantic-release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: v${{ needs.semantic-release.outputs.version }}
+
+      - name: Install rpmbuild
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends rpm
+
+      - uses: actions/download-artifact@v6
+        with:
+          name: dev-cleaner-binary
+          path: target/release
 
       - name: Build RPM
-        run: bash packaging/build.sh rpm "$VERSION"
+        run: |
+          chmod +x target/release/dev-cleaner
+          bash packaging/build.sh rpm "$VERSION"
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: dev-cleaner-rpm
+          path: dist/*.rpm
+          if-no-files-found: error
+
+  build-appimage:
+    needs: [semantic-release, build-binary]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.semantic-release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: v${{ needs.semantic-release.outputs.version }}
+
+      - name: Install AppImage dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            curl ca-certificates file patchelf
+
+      - uses: actions/download-artifact@v6
+        with:
+          name: dev-cleaner-binary
+          path: target/release
 
       - name: Build AppImage
         run: |
+          chmod +x target/release/dev-cleaner
           TOOLS="$RUNNER_TEMP/appimage-tools"
           mkdir -p "$TOOLS"
           curl -fsSL --retry 3 -o "$TOOLS/linuxdeploy" \
@@ -98,21 +175,71 @@ jobs:
           export PATH="$TOOLS:$PATH"
           bash packaging/build.sh appimage "$VERSION"
 
-      - name: Build Flatpak
+      - uses: actions/upload-artifact@v6
+        with:
+          name: dev-cleaner-appimage
+          path: dist/*.AppImage
+          if-no-files-found: error
+
+  build-flatpak:
+    needs: [semantic-release, build-binary]
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.semantic-release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: v${{ needs.semantic-release.outputs.version }}
+
+      - name: Install Flatpak tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends flatpak flatpak-builder
+
+      - name: Install Flathub runtime
         run: |
           sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
           sudo flatpak install -y flathub \
             org.freedesktop.Platform//25.08 \
             org.freedesktop.Sdk//25.08
+
+      - uses: actions/download-artifact@v6
+        with:
+          name: dev-cleaner-binary
+          path: target/release
+
+      - name: Build Flatpak
+        run: |
+          chmod +x target/release/dev-cleaner
           bash packaging/build.sh flatpak "$VERSION"
 
-      - name: Upload release assets
+      - uses: actions/upload-artifact@v6
+        with:
+          name: dev-cleaner-flatpak
+          path: dist/*.flatpak
+          if-no-files-found: error
+
+  publish:
+    needs: [semantic-release, build-binary, build-deb, build-rpm, build-appimage, build-flatpak]
+    if: ${{ always() && needs.build-binary.result == 'success' && needs.semantic-release.outputs.published == 'true' }}
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.semantic-release.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v6
+        with:
+          path: dist
+          pattern: dev-cleaner-*
+          merge-multiple: true
+
+      - name: Upload available packages
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload "v${VERSION}" \
-            dist/dev-cleaner_*_amd64.deb \
-            dist/dev-cleaner-*.x86_64.rpm \
-            dist/dev-cleaner-*.x86_64.AppImage \
-            dist/dev-cleaner-*.x86_64.flatpak \
-            --clobber
+          shopt -s nullglob
+          files=(dist/*.deb dist/*.rpm dist/*.AppImage dist/*.flatpak)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "Aucun paquet à publier" >&2
+            exit 1
+          fi
+          gh release upload "v${VERSION}" "${files[@]}" --clobber

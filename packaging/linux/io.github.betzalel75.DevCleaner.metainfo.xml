@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.betzalel75.DevCleaner</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MIT</project_license>
+  <name>dev-cleaner</name>
+  <summary>Nettoyage des artefacts de développement</summary>
+  <developer id="io.github.betzalel75">
+    <name>Betzalel75</name>
+  </developer>
+  <description>
+    <p>
+      dev-cleaner détecte et supprime les artefacts de build (caches,
+      node_modules, target…) dans les répertoires de développement, avec
+      simulation, exclusions et rapport détaillé.
+    </p>
+    <p>
+      L'application fonctionne entièrement en local et utilise une interface
+      graphique légère écrite en Rust avec Slint.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.betzalel75.DevCleaner.desktop</launchable>
+  <url type="homepage">https://github.com/Betzalel75/dev-cleaner</url>
+  <url type="bugtracker">https://github.com/Betzalel75/dev-cleaner/issues</url>
+  <url type="vcs-browser">https://github.com/Betzalel75/dev-cleaner</url>
+  <categories>
+    <category>Development</category>
+  </categories>
+  <content_rating type="oars-1.1"/>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/Betzalel75/dev-cleaner/master/docs/screenshots/01-analyse.png</image>
+      <caption>Vue Analyse</caption>
+    </screenshot>
+    <screenshot>
+      <image>https://raw.githubusercontent.com/Betzalel75/dev-cleaner/master/docs/screenshots/03-rapport.png</image>
+      <caption>Vue Rapport</caption>
+    </screenshot>
+  </screenshots>
+  <releases>
+    <release version="2.0.0" date="2026-12-19"/>
+  </releases>
+</component>

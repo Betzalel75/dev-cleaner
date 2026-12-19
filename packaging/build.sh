@@ -6,6 +6,10 @@ ACTION="${1:-all}"
 VERSION="${2:-$(sed -n 's/^version = "\([^"]*\)"/\1/p' "$ROOT/Cargo.toml" | head -n 1)}"
 BIN="${BIN:-$ROOT/target/release/dev-cleaner}"
 DIST="$ROOT/dist"
+APP_ID="io.github.betzalel75.DevCleaner"
+DESKTOP="$ROOT/packaging/linux/${APP_ID}.desktop"
+METAINFO="$ROOT/packaging/linux/${APP_ID}.metainfo.xml"
+ICON_SVG="$ROOT/packaging/linux/${APP_ID}.svg"
 
 if [ ! -x "$BIN" ]; then
   echo "Binaire introuvable : $BIN" >&2
@@ -21,11 +25,12 @@ build_deb() {
   mkdir -p "$pkg/DEBIAN"
 
   install -Dm755 "$BIN" "$pkg/usr/bin/dev-cleaner"
-  install -Dm644 "$ROOT/packaging/linux/dev-cleaner.desktop" "$pkg/usr/share/applications/dev-cleaner.desktop"
-  install -Dm644 "$ROOT/packaging/linux/dev-cleaner.svg" "$pkg/usr/share/icons/hicolor/scalable/apps/dev-cleaner.svg"
+  install -Dm644 "$DESKTOP" "$pkg/usr/share/applications/${APP_ID}.desktop"
+  install -Dm644 "$METAINFO" "$pkg/usr/share/metainfo/${APP_ID}.metainfo.xml"
+  install -Dm644 "$ICON_SVG" "$pkg/usr/share/icons/hicolor/scalable/apps/${APP_ID}.svg"
   for size in 16 32 48 64 128 256 512; do
-    install -Dm644 "$ROOT/packaging/linux/icons/hicolor/${size}x${size}/apps/dev-cleaner.png" \
-      "$pkg/usr/share/icons/hicolor/${size}x${size}/apps/dev-cleaner.png"
+    install -Dm644 "$ROOT/packaging/linux/icons/hicolor/${size}x${size}/apps/${APP_ID}.png" \
+      "$pkg/usr/share/icons/hicolor/${size}x${size}/apps/${APP_ID}.png"
   done
 
   cat > "$pkg/DEBIAN/control" <<EOF
@@ -73,21 +78,22 @@ build_flatpak() {
   rm -rf "$DIST/flatpak"
   mkdir -p "$stage"
   cp "$BIN" "$stage/dev-cleaner"
-  cp "$ROOT/packaging/flatpak/io.github.betzalel75.DevCleaner.desktop" "$stage/"
-  cp "$ROOT/packaging/flatpak/io.github.betzalel75.DevCleaner.yml" "$stage/manifest.yml"
-  cp "$ROOT/packaging/linux/dev-cleaner.svg" "$stage/dev-cleaner.svg"
+  cp "$DESKTOP" "$stage/${APP_ID}.desktop"
+  cp "$METAINFO" "$stage/${APP_ID}.metainfo.xml"
+  cp "$ICON_SVG" "$stage/${APP_ID}.svg"
+  cp "$ROOT/packaging/flatpak/${APP_ID}.yml" "$stage/manifest.yml"
   for size in 16 32 48 64 128 256 512; do
-    cp "$ROOT/packaging/linux/icons/hicolor/${size}x${size}/apps/dev-cleaner.png" \
-      "$stage/dev-cleaner-${size}.png"
+    cp "$ROOT/packaging/linux/icons/hicolor/${size}x${size}/apps/${APP_ID}.png" \
+      "$stage/icon-${size}.png"
   done
 
   flatpak-builder --disable-rofiles-fuse --force-clean --repo "$repo" "$build" "$stage/manifest.yml"
-  flatpak build-bundle "$repo" "$DIST/dev-cleaner-${VERSION}-x86_64.flatpak" io.github.betzalel75.DevCleaner
+  flatpak build-bundle "$repo" "$DIST/dev-cleaner-${VERSION}-x86_64.flatpak" "$APP_ID"
 }
 
 build_appimage() {
   local appdir="$DIST/appimage/dev-cleaner.AppDir"
-  local icon_png="$ROOT/packaging/linux/icons/hicolor/256x256/apps/dev-cleaner.png"
+  local icon_png="$ROOT/packaging/linux/icons/hicolor/256x256/apps/${APP_ID}.png"
 
   if ! command -v appimagetool >/dev/null 2>&1; then
     echo "appimagetool est requis" >&2
@@ -95,25 +101,28 @@ build_appimage() {
   fi
 
   rm -rf "$DIST/appimage"
-  mkdir -p "$appdir/usr/bin" "$appdir/usr/share/applications" "$appdir/usr/share/icons/hicolor/scalable/apps"
+  mkdir -p "$appdir/usr/bin" "$appdir/usr/share/applications" \
+    "$appdir/usr/share/metainfo" "$appdir/usr/share/icons/hicolor/scalable/apps"
   install -Dm755 "$BIN" "$appdir/usr/bin/dev-cleaner"
-  install -Dm644 "$ROOT/packaging/linux/dev-cleaner.desktop" "$appdir/usr/share/applications/dev-cleaner.desktop"
-  install -Dm644 "$ROOT/packaging/linux/dev-cleaner.svg" "$appdir/usr/share/icons/hicolor/scalable/apps/dev-cleaner.svg"
+  install -Dm644 "$DESKTOP" "$appdir/usr/share/applications/${APP_ID}.desktop"
+  install -Dm644 "$METAINFO" "$appdir/usr/share/metainfo/${APP_ID}.metainfo.xml"
+  install -Dm644 "$METAINFO" "$appdir/usr/share/metainfo/${APP_ID}.appdata.xml"
+  install -Dm644 "$ICON_SVG" "$appdir/usr/share/icons/hicolor/scalable/apps/${APP_ID}.svg"
   for size in 16 32 48 64 128 256 512; do
-    install -Dm644 "$ROOT/packaging/linux/icons/hicolor/${size}x${size}/apps/dev-cleaner.png" \
-      "$appdir/usr/share/icons/hicolor/${size}x${size}/apps/dev-cleaner.png"
+    install -Dm644 "$ROOT/packaging/linux/icons/hicolor/${size}x${size}/apps/${APP_ID}.png" \
+      "$appdir/usr/share/icons/hicolor/${size}x${size}/apps/${APP_ID}.png"
   done
 
   if command -v linuxdeploy >/dev/null 2>&1; then
     APPIMAGE_EXTRACT_AND_RUN=1 linuxdeploy \
       --appdir "$appdir" \
       --executable "$BIN" \
-      --desktop-file "$ROOT/packaging/linux/dev-cleaner.desktop" \
+      --desktop-file "$DESKTOP" \
       --icon-file "$icon_png"
   fi
 
-  cp "$ROOT/packaging/linux/dev-cleaner.desktop" "$appdir/dev-cleaner.desktop"
-  cp "$icon_png" "$appdir/dev-cleaner.png"
+  cp "$DESKTOP" "$appdir/${APP_ID}.desktop"
+  cp "$icon_png" "$appdir/${APP_ID}.png"
   [ -f "$appdir/.DirIcon" ] || cp "$icon_png" "$appdir/.DirIcon"
   if [ ! -x "$appdir/AppRun" ]; then
     cat > "$appdir/AppRun" <<'EOF'

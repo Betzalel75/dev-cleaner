@@ -14,32 +14,35 @@ modules:
     build-commands:
       - install -Dm755 dev-cleaner /app/bin/dev-cleaner
       - install -Dm644 io.github.betzalel75.DevCleaner.desktop /app/share/applications/io.github.betzalel75.DevCleaner.desktop
-      - install -Dm644 dev-cleaner.svg /app/share/icons/hicolor/scalable/apps/io.github.betzalel75.DevCleaner.svg
-      - install -Dm644 dev-cleaner-16.png /app/share/icons/hicolor/16x16/apps/io.github.betzalel75.DevCleaner.png
-      - install -Dm644 dev-cleaner-32.png /app/share/icons/hicolor/32x32/apps/io.github.betzalel75.DevCleaner.png
-      - install -Dm644 dev-cleaner-48.png /app/share/icons/hicolor/48x48/apps/io.github.betzalel75.DevCleaner.png
-      - install -Dm644 dev-cleaner-64.png /app/share/icons/hicolor/64x64/apps/io.github.betzalel75.DevCleaner.png
-      - install -Dm644 dev-cleaner-128.png /app/share/icons/hicolor/128x128/apps/io.github.betzalel75.DevCleaner.png
-      - install -Dm644 dev-cleaner-256.png /app/share/icons/hicolor/256x256/apps/io.github.betzalel75.DevCleaner.png
-      - install -Dm644 dev-cleaner-512.png /app/share/icons/hicolor/512x512/apps/io.github.betzalel75.DevCleaner.png
+      - install -Dm644 io.github.betzalel75.DevCleaner.metainfo.xml /app/share/metainfo/io.github.betzalel75.DevCleaner.metainfo.xml
+      - install -Dm644 io.github.betzalel75.DevCleaner.svg /app/share/icons/hicolor/scalable/apps/io.github.betzalel75.DevCleaner.svg
+      - install -Dm644 icon-16.png /app/share/icons/hicolor/16x16/apps/io.github.betzalel75.DevCleaner.png
+      - install -Dm644 icon-32.png /app/share/icons/hicolor/32x32/apps/io.github.betzalel75.DevCleaner.png
+      - install -Dm644 icon-48.png /app/share/icons/hicolor/48x48/apps/io.github.betzalel75.DevCleaner.png
+      - install -Dm644 icon-64.png /app/share/icons/hicolor/64x64/apps/io.github.betzalel75.DevCleaner.png
+      - install -Dm644 icon-128.png /app/share/icons/hicolor/128x128/apps/io.github.betzalel75.DevCleaner.png
+      - install -Dm644 icon-256.png /app/share/icons/hicolor/256x256/apps/io.github.betzalel75.DevCleaner.png
+      - install -Dm644 icon-512.png /app/share/icons/hicolor/512x512/apps/io.github.betzalel75.DevCleaner.png
     sources:
       - type: file
         path: dev-cleaner
       - type: file
         path: io.github.betzalel75.DevCleaner.desktop
       - type: file
-        path: dev-cleaner.svg
+        path: io.github.betzalel75.DevCleaner.metainfo.xml
       - type: file
-        path: dev-cleaner-16.png
+        path: io.github.betzalel75.DevCleaner.svg
       - type: file
-        path: dev-cleaner-32.png
+        path: icon-16.png
       - type: file
-        path: dev-cleaner-48.png
+        path: icon-32.png
       - type: file
-        path: dev-cleaner-64.png
+        path: icon-48.png
       - type: file
-        path: dev-cleaner-128.png
+        path: icon-64.png
       - type: file
-        path: dev-cleaner-256.png
+        path: icon-128.png
       - type: file
-        path: dev-cleaner-512.png
+        path: icon-256.png
+      - type: file
+        path: icon-512.png
