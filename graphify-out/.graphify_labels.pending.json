@@ -3,14 +3,15 @@
   "1": "clean.rs",
   "2": "scan.rs",
   "3": "dev-cleaner",
+  "4": "with",
   "5": "screenshot.rs",
   "6": "rules.rs",
   "7": "tools.rs",
   "8": "sizefmt.rs",
   "9": "build.rs",
   "10": "main.rs",
-  "11": ".claude/CLAUDE.md",
-  "12": "CLAUDE.md",
+  "11": "package.json",
+  "12": "io.github.betzalel75.DevCleaner.yml",
   "13": "Vue Analyse",
   "14": "Vue Confirmation",
   "15": "Vue Rapport",
@@ -19,5 +20,9 @@
   "18": "Vue Paramètres",
   "19": "dev-cleaner",
   "20": "README.md",
-  "21": "lib.rs"
+  "21": "lib.rs",
+  "22": "release.yml",
+  "23": "build.sh",
+  "24": "update-version.mjs",
+  "25": "[2.0.1](https://github.com/Betzalel75/dev-cleaner/compare/v2.0.0...v2.0.1) (2026-12-19)"
 }

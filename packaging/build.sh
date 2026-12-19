@@ -114,11 +114,13 @@ build_appimage() {
   done
 
   if command -v linuxdeploy >/dev/null 2>&1; then
-    APPIMAGE_EXTRACT_AND_RUN=1 linuxdeploy \
+    if ! APPIMAGE_EXTRACT_AND_RUN=1 linuxdeploy \
       --appdir "$appdir" \
       --executable "$BIN" \
       --desktop-file "$DESKTOP" \
-      --icon-file "$icon_png"
+      --icon-file "$icon_png"; then
+      echo "Avertissement : linuxdeploy a échoué, AppImage générée sans bibliothèques embarquées" >&2
+    fi
   fi
 
   cp "$DESKTOP" "$appdir/${APP_ID}.desktop"
@@ -133,7 +135,7 @@ EOF
     chmod +x "$appdir/AppRun"
   fi
 
-  ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 appimagetool \
+  ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 appimagetool -n \
     "$appdir" "$DIST/dev-cleaner-${VERSION}-x86_64.AppImage"
 }
 

@@ -1,16 +1,9 @@
 {
-  ".claude/settings.json": {
-    "mtime": 1797708166.0118203,
-    "seen": 1797708199.2126641,
-    "ast_hash": "3b541b9935fcf0831355da956f897645",
-    "semantic_hash": "3b541b9935fcf0831355da956f897645",
-    "ast_empty": true
-  },
   "Cargo.toml": {
-    "mtime": 1797706338.111714,
-    "seen": 1797708199.2126706,
-    "ast_hash": "e85ebcf48d27c0d1bea49d0a5f0c1114",
-    "semantic_hash": "e85ebcf48d27c0d1bea49d0a5f0c1114"
+    "mtime": 1797715369.4303007,
+    "seen": 1797716525.115749,
+    "ast_hash": "4881838453e07f8fbe0af046208097f3",
+    "semantic_hash": ""
   },
   "build.rs": {
     "mtime": 1797702844.0,
@@ -43,9 +36,9 @@
     "semantic_hash": "ae4320c2250749d3b5f9906e172f806e"
   },
   "src/config.rs": {
-    "mtime": 1797709960.4098988,
-    "seen": 1797710590.4184349,
-    "ast_hash": "8455cf5aabfebda20e766f5e3b6c032a",
+    "mtime": 1797710635.561352,
+    "seen": 1797716525.115764,
+    "ast_hash": "524be8697b6b6d3f0feefb36806c87bb",
     "semantic_hash": ""
   },
   "src/lib.rs": {
@@ -55,8 +48,8 @@
     "semantic_hash": "79d7a530faab1e7b0125e0969808a3ad"
   },
   "src/main.rs": {
-    "mtime": 1797707925.3958983,
-    "seen": 1797708199.2128086,
+    "mtime": 1797710894.0321472,
+    "seen": 1797716525.1157658,
     "ast_hash": "d41fd4f88dd188bf8d2202fa1a835e0c",
     "semantic_hash": "d41fd4f88dd188bf8d2202fa1a835e0c"
   },
@@ -96,22 +89,10 @@
     "ast_hash": "74831cdf610b0c09b28025fdf75f1862",
     "semantic_hash": "74831cdf610b0c09b28025fdf75f1862"
   },
-  ".claude/CLAUDE.md": {
-    "mtime": 1797708166.0112886,
-    "seen": 1797708199.2129025,
-    "ast_hash": "9b31786b637be3c13978bec4c2330752",
-    "semantic_hash": "9b31786b637be3c13978bec4c2330752"
-  },
-  "CLAUDE.md": {
-    "mtime": 1797708166.0117083,
-    "seen": 1797708199.212916,
-    "ast_hash": "67d88e9d0760c3ba54c75dfd9551c1c5",
-    "semantic_hash": "67d88e9d0760c3ba54c75dfd9551c1c5"
-  },
   "README.md": {
-    "mtime": 1797710580.8697655,
-    "seen": 1797710590.4184566,
-    "ast_hash": "768d5534e95a4396cc3eb6ecb32f92c7",
+    "mtime": 1797715369.4323902,
+    "seen": 1797716525.1157744,
+    "ast_hash": "31263c4def1dd09c101ba8a932ad704e",
     "semantic_hash": ""
   },
   "docs/screenshots/01-analyse.png": {
@@ -172,6 +153,108 @@
     "mtime": 1797710557.8739598,
     "seen": 1797710590.418467,
     "ast_hash": "6ca6e6ec7bfca76d5fe32d6317d8f4df",
+    "semantic_hash": ""
+  },
+  ".github/workflows/release.yml": {
+    "mtime": 1797716512.5578637,
+    "seen": 1797716525.1157403,
+    "ast_hash": "f269471e29cd0cc87c7293d895e1ea51",
+    "semantic_hash": ""
+  },
+  ".releaserc.json": {
+    "mtime": 1797712063.9975724,
+    "seen": 1797716525.1157458,
+    "ast_hash": "a8aa6e13e7726b0604c6b5678a21adfc",
+    "semantic_hash": ""
+  },
+  "package.json": {
+    "mtime": 1797715369.4303007,
+    "seen": 1797716525.1157572,
+    "ast_hash": "b1f195ba5a35fa4ae0381f46416443f8",
+    "semantic_hash": ""
+  },
+  "packaging/build.sh": {
+    "mtime": 1797716860.7754407,
+    "seen": 1797716871.317466,
+    "ast_hash": "f89f2ef680a8f346d54e9a036c9dbe73",
+    "semantic_hash": ""
+  },
+  "packaging/flatpak/io.github.betzalel75.DevCleaner.yml": {
+    "mtime": 1797714239.2044818,
+    "seen": 1797716525.1157594,
+    "ast_hash": "b0a03f54bf75e8f325fbe38957f575d9",
+    "semantic_hash": ""
+  },
+  "scripts/update-version.mjs": {
+    "mtime": 1797712063.9975724,
+    "seen": 1797716525.1157603,
+    "ast_hash": "35eedb45d1798020b32cfc03e76c79ff",
+    "semantic_hash": ""
+  },
+  "CHANGELOG.md": {
+    "mtime": 1797715369.424601,
+    "seen": 1797716525.1157732,
+    "ast_hash": "1dbbac5722baf141b3d273eabfdd23f9",
+    "semantic_hash": ""
+  },
+  "Capture d'\u00e9cran_20261219_211257.png": {
+    "mtime": 1797714928.0093024,
+    "seen": 1797716525.1157758,
+    "ast_hash": "fe58fcd4ebf3c7d198c451bf706ad447",
+    "semantic_hash": ""
+  },
+  "packaging/linux/icons/hicolor/128x128/apps/io.github.betzalel75.DevCleaner.png": {
+    "mtime": 1797711826.4208777,
+    "seen": 1797716525.1157875,
+    "ast_hash": "df3f5642baffef364d5a9539e4c9fd50",
+    "semantic_hash": ""
+  },
+  "packaging/linux/icons/hicolor/16x16/apps/io.github.betzalel75.DevCleaner.png": {
+    "mtime": 1797711824.320872,
+    "seen": 1797716525.1157882,
+    "ast_hash": "4887dcee59e1b8ee0d18fc56ca58bd80",
+    "semantic_hash": ""
+  },
+  "packaging/linux/icons/hicolor/256x256/apps/io.github.betzalel75.DevCleaner.png": {
+    "mtime": 1797711827.0528796,
+    "seen": 1797716525.1157892,
+    "ast_hash": "7950867bac2ac42d03f23ba97a92edad",
+    "semantic_hash": ""
+  },
+  "packaging/linux/icons/hicolor/32x32/apps/io.github.betzalel75.DevCleaner.png": {
+    "mtime": 1797711824.7328732,
+    "seen": 1797716525.11579,
+    "ast_hash": "0a69ee637a3fb74dafcef5d4dd9177e0",
+    "semantic_hash": ""
+  },
+  "packaging/linux/icons/hicolor/48x48/apps/io.github.betzalel75.DevCleaner.png": {
+    "mtime": 1797711825.3008747,
+    "seen": 1797716525.1157906,
+    "ast_hash": "ece1ec41dfb2484cf36046e96cfb2838",
+    "semantic_hash": ""
+  },
+  "packaging/linux/icons/hicolor/512x512/apps/io.github.betzalel75.DevCleaner.png": {
+    "mtime": 1797711827.576881,
+    "seen": 1797716525.1157913,
+    "ast_hash": "e7172c85811dfbae069feaa8ebfe9767",
+    "semantic_hash": ""
+  },
+  "packaging/linux/icons/hicolor/64x64/apps/io.github.betzalel75.DevCleaner.png": {
+    "mtime": 1797711825.8848763,
+    "seen": 1797716525.115792,
+    "ast_hash": "ce863cd0a66ce1559b2d911102ecc9c4",
+    "semantic_hash": ""
+  },
+  "packaging/linux/io.github.betzalel75.DevCleaner.svg": {
+    "mtime": 1797711827.7326214,
+    "seen": 1797716525.115793,
+    "ast_hash": "7d975447cddb016752a9c6c65288675c",
+    "semantic_hash": ""
+  },
+  "package-lock.json": {
+    "mtime": 1797715369.4303007,
+    "seen": 1797716525.1157937,
+    "ast_hash": "db0912eae0e108437224874eaefc6a16",
     "semantic_hash": ""
   }
 }
