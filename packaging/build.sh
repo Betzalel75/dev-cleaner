@@ -11,14 +11,17 @@ DESKTOP="$ROOT/packaging/linux/${APP_ID}.desktop"
 METAINFO="$ROOT/packaging/linux/${APP_ID}.metainfo.xml"
 ICON_SVG="$ROOT/packaging/linux/${APP_ID}.svg"
 
-if [ ! -x "$BIN" ]; then
-  echo "Binaire introuvable : $BIN" >&2
-  exit 1
-fi
-
 mkdir -p "$DIST"
 
+require_binary() {
+  if [ ! -x "$BIN" ]; then
+    echo "Binaire introuvable : $BIN" >&2
+    exit 1
+  fi
+}
+
 build_deb() {
+  require_binary
   local pkg="$DIST/deb/dev-cleaner_${VERSION}_amd64"
   local deb_version="${VERSION//-/\~}"
   rm -rf "$DIST/deb"
@@ -51,6 +54,7 @@ EOF
 }
 
 build_rpm() {
+  require_binary
   local topdir="$DIST/rpm/rpmbuild"
   local rpm_version="${VERSION//-/\~}"
   rm -rf "$DIST/rpm"
@@ -66,32 +70,38 @@ build_rpm() {
 }
 
 build_flatpak() {
-  local stage="$DIST/flatpak/src"
-  local build="$DIST/flatpak/build"
-  local repo="$DIST/flatpak/repo"
+  local flatpak_dir="$DIST/flatpak"
+  local stage="$flatpak_dir/src"
+  local build="$flatpak_dir/build"
+  local repo="$flatpak_dir/repo"
 
   if ! command -v flatpak-builder >/dev/null 2>&1; then
     echo "flatpak-builder est requis" >&2
     exit 1
   fi
 
-  rm -rf "$DIST/flatpak"
+  if [ ! -f "$ROOT/cargo-sources.json" ]; then
+    echo "cargo-sources.json est requis (généré depuis Cargo.lock)" >&2
+    exit 1
+  fi
+
+  rm -rf "$flatpak_dir"
   mkdir -p "$stage"
-  cp "$BIN" "$stage/dev-cleaner"
-  cp "$DESKTOP" "$stage/${APP_ID}.desktop"
-  cp "$METAINFO" "$stage/${APP_ID}.metainfo.xml"
-  cp "$ICON_SVG" "$stage/${APP_ID}.svg"
+  tar -C "$ROOT" \
+    --exclude='./.git' \
+    --exclude='./target' \
+    --exclude='./dist' \
+    --exclude='./node_modules' \
+    -cf - . | tar -C "$stage" -xf -
+
   cp "$ROOT/packaging/flatpak/${APP_ID}.yml" "$stage/manifest.yml"
-  for size in 16 32 48 64 128 256 512; do
-    cp "$ROOT/packaging/linux/icons/hicolor/${size}x${size}/apps/${APP_ID}.png" \
-      "$stage/icon-${size}.png"
-  done
 
   flatpak-builder --disable-rofiles-fuse --force-clean --repo "$repo" "$build" "$stage/manifest.yml"
   flatpak build-bundle "$repo" "$DIST/dev-cleaner-${VERSION}-x86_64.flatpak" "$APP_ID"
 }
 
 build_appimage() {
+  require_binary
   local appdir="$DIST/appimage/dev-cleaner.AppDir"
   local icon_png="$ROOT/packaging/linux/icons/hicolor/256x256/apps/${APP_ID}.png"
 

@@ -1,7 +1,7 @@
 # Graph Report - dev-cleaner  (2026-12-19)
 
 ## Corpus Check
-- 23 files · ~13,078 words
+- 23 files · ~13,095 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .slint 3, (none) 2, .desktop 1)
 

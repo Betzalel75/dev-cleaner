@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   ".releaserc.json": {
-    "mtime": 1797712063.9975724,
-    "seen": 1797716525.1157458,
-    "ast_hash": "a8aa6e13e7726b0604c6b5678a21adfc",
+    "mtime": 1797717056.208,
+    "seen": 1797717059.516006,
+    "ast_hash": "475128983b4c00e360218529bdefc0f3",
     "semantic_hash": ""
   },
   "package.json": {
@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "packaging/build.sh": {
-    "mtime": 1797714307.9856658,
-    "seen": 1797716525.1157587,
-    "ast_hash": "0d309d90cf880f87e9d290f17432ac8d",
+    "mtime": 1797716860.7754407,
+    "seen": 1797716871.317466,
+    "ast_hash": "f89f2ef680a8f346d54e9a036c9dbe73",
     "semantic_hash": ""
   },
   "packaging/flatpak/io.github.betzalel75.DevCleaner.yml": {

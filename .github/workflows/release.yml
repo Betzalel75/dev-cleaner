@@ -53,7 +53,7 @@ jobs:
   build-binary:
     needs: semantic-release
     if: needs.semantic-release.outputs.published == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
         with:
@@ -76,6 +76,16 @@ jobs:
       - name: Build release binary
         run: cargo build --release --locked
 
+      - name: Verify GLIBC compatibility
+        run: |
+          max_glibc="$(readelf --version-info target/release/dev-cleaner \
+            | grep -o 'GLIBC_[0-9.]*' | sed 's/^GLIBC_//' | sort -V | tail -n 1)"
+          echo "Version GLIBC maximale requise : ${max_glibc}"
+          if [ -n "$max_glibc" ] && ! dpkg --compare-versions "$max_glibc" le "2.39"; then
+            echo "Le binaire requiert GLIBC ${max_glibc}, supérieure à 2.39 (Ubuntu 24.04)" >&2
+            exit 1
+          fi
+
       - uses: actions/upload-artifact@v6
         with:
           name: dev-cleaner-binary
@@ -84,7 +94,7 @@ jobs:
 
   build-deb:
     needs: [semantic-release, build-binary]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       VERSION: ${{ needs.semantic-release.outputs.version }}
     steps:
@@ -110,7 +120,7 @@ jobs:
 
   build-rpm:
     needs: [semantic-release, build-binary]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       VERSION: ${{ needs.semantic-release.outputs.version }}
     steps:
@@ -141,7 +151,7 @@ jobs:
 
   build-appimage:
     needs: [semantic-release, build-binary]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     env:
       VERSION: ${{ needs.semantic-release.outputs.version }}
     steps:
@@ -183,7 +193,8 @@ jobs:
           if-no-files-found: error
 
   build-flatpak:
-    needs: [semantic-release, build-binary]
+    needs: semantic-release
+    if: needs.semantic-release.outputs.published == 'true'
     runs-on: ubuntu-latest
     env:
       VERSION: ${{ needs.semantic-release.outputs.version }}
@@ -200,18 +211,13 @@ jobs:
       - name: Install Flathub runtime
         run: |
           sudo flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
-          sudo flatpak install -y flathub \
+          sudo flatpak install -y --noninteractive flathub \
             org.freedesktop.Platform//25.08 \
-            org.freedesktop.Sdk//25.08
-
-      - uses: actions/download-artifact@v6
-        with:
-          name: dev-cleaner-binary
-          path: target/release
+            org.freedesktop.Sdk//25.08 \
+            org.freedesktop.Sdk.Extension.rust-stable//25.08
 
       - name: Build Flatpak
         run: |
-          chmod +x target/release/dev-cleaner
           bash packaging/build.sh flatpak "$VERSION"
 
       - uses: actions/upload-artifact@v6

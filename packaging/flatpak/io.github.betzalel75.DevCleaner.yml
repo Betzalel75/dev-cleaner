@@ -2,47 +2,37 @@ app-id: io.github.betzalel75.DevCleaner
 runtime: org.freedesktop.Platform
 runtime-version: "25.08"
 sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+
 command: dev-cleaner
+
 finish-args:
   - --share=ipc
   - --socket=fallback-x11
   - --socket=wayland
   - --filesystem=home
+
 modules:
   - name: dev-cleaner
     buildsystem: simple
+
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_HOME: /run/build/dev-cleaner/cargo
+        CARGO_NET_OFFLINE: "true"
+
     build-commands:
-      - install -Dm755 dev-cleaner /app/bin/dev-cleaner
-      - install -Dm644 io.github.betzalel75.DevCleaner.desktop /app/share/applications/io.github.betzalel75.DevCleaner.desktop
-      - install -Dm644 io.github.betzalel75.DevCleaner.metainfo.xml /app/share/metainfo/io.github.betzalel75.DevCleaner.metainfo.xml
-      - install -Dm644 io.github.betzalel75.DevCleaner.svg /app/share/icons/hicolor/scalable/apps/io.github.betzalel75.DevCleaner.svg
-      - install -Dm644 icon-16.png /app/share/icons/hicolor/16x16/apps/io.github.betzalel75.DevCleaner.png
-      - install -Dm644 icon-32.png /app/share/icons/hicolor/32x32/apps/io.github.betzalel75.DevCleaner.png
-      - install -Dm644 icon-48.png /app/share/icons/hicolor/48x48/apps/io.github.betzalel75.DevCleaner.png
-      - install -Dm644 icon-64.png /app/share/icons/hicolor/64x64/apps/io.github.betzalel75.DevCleaner.png
-      - install -Dm644 icon-128.png /app/share/icons/hicolor/128x128/apps/io.github.betzalel75.DevCleaner.png
-      - install -Dm644 icon-256.png /app/share/icons/hicolor/256x256/apps/io.github.betzalel75.DevCleaner.png
-      - install -Dm644 icon-512.png /app/share/icons/hicolor/512x512/apps/io.github.betzalel75.DevCleaner.png
+      - cargo --offline fetch --locked --manifest-path Cargo.toml
+      - cargo build --release --offline --locked
+      - install -Dm755 target/release/dev-cleaner ${FLATPAK_DEST}/bin/dev-cleaner
+      - install -Dm644 packaging/linux/io.github.betzalel75.DevCleaner.desktop ${FLATPAK_DEST}/share/applications/io.github.betzalel75.DevCleaner.desktop
+      - install -Dm644 packaging/linux/io.github.betzalel75.DevCleaner.metainfo.xml ${FLATPAK_DEST}/share/metainfo/io.github.betzalel75.DevCleaner.metainfo.xml
+      - install -Dm644 packaging/linux/io.github.betzalel75.DevCleaner.svg ${FLATPAK_DEST}/share/icons/hicolor/scalable/apps/io.github.betzalel75.DevCleaner.svg
+      - for size in 16 32 48 64 128 256 512; do install -Dm644 packaging/linux/icons/hicolor/${size}x${size}/apps/io.github.betzalel75.DevCleaner.png ${FLATPAK_DEST}/share/icons/hicolor/${size}x${size}/apps/io.github.betzalel75.DevCleaner.png; done
+
     sources:
-      - type: file
-        path: dev-cleaner
-      - type: file
-        path: io.github.betzalel75.DevCleaner.desktop
-      - type: file
-        path: io.github.betzalel75.DevCleaner.metainfo.xml
-      - type: file
-        path: io.github.betzalel75.DevCleaner.svg
-      - type: file
-        path: icon-16.png
-      - type: file
-        path: icon-32.png
-      - type: file
-        path: icon-48.png
-      - type: file
-        path: icon-64.png
-      - type: file
-        path: icon-128.png
-      - type: file
-        path: icon-256.png
-      - type: file
-        path: icon-512.png
+      - type: dir
+        path: .
+      - cargo-sources.json

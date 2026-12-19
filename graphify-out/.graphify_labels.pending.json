@@ -22,7 +22,7 @@
   "20": "README.md",
   "21": "lib.rs",
   "22": "release.yml",
-  "23": "build.sh",
+  "23": "log",
   "24": "update-version.mjs",
   "25": "[2.0.1](https://github.com/Betzalel75/dev-cleaner/compare/v2.0.0...v2.0.1) (2026-12-19)"
 }
