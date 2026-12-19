@@ -1,0 +1,1 @@
+{"nodes": [{"id": "claude_claude_md", "label": ".claude/CLAUDE.md", "file_type": "document", "source_file": ".claude/CLAUDE.md", "rationale": "Configuration for Claude skills, specifically the graphify skill.", "_origin": "semantic"}], "edges": [], "hyperedges": []}

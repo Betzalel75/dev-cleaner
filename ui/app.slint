@@ -1,0 +1,1136 @@
+// dev-cleaner fenêtre principale.
+//
+// Quatre vues (Analyse, Rapport, Outils, Paramètres) dans une barre latérale
+// sombre, une barre d'état commune et une boîte de dialogue de confirmation
+// bloquante. Les propriétés et rappels exposés ici constituent le contrat
+// avec src/app.rs.
+
+import { LineEdit, ListView, ScrollView } from "std-widgets.slint";
+import { Theme, ArtifactItem, ReportItem, RootEntry, ExclusionEntry } from "common.slint";
+import {
+    BrandMark, DcButton, DcToggle, DcCheckBox, SidebarItem, SummaryCard,
+    ArtifactRow, ReportRow, ConfirmRow,
+} from "widgets.slint";
+
+export component AppWindow inherits Window {
+    title: "dev-cleaner : nettoyage des artefacts de développement";
+    background: Theme.bg;
+    width: 1020px;
+    height: 680px;
+
+    // ==== État exposé à Rust ====
+    in-out property <int> view: 0;
+    in-out property <[ArtifactItem]> artifacts;
+    in-out property <string> artifact-label: "0";
+    in-out property <string> total-size-text: "—";
+    in-out property <int> selected-count: 0;
+    in-out property <string> selected-label-short: "—";
+    in-out property <string> clean-label: "Nettoyer";
+    in-out property <bool> scanning: false;
+    in-out property <bool> cleaning: false;
+    in-out property <bool> progress-active: false;
+    in-out property <float> progress-value: 0;
+    in-out property <string> status-text: "Prêt.";
+    in-out property <string> scan-subtitle: "";
+    in-out property <bool> dry-run: false;
+    in-out property <bool> dry-run-default: false;
+    in-out property <bool> has-roots: false;
+    in-out property <bool> has-artifacts: false;
+    in-out property <string> startup-warning: "";
+    in-out property <bool> confirm-visible: false;
+    in-out property <[ReportItem]> confirm-items;
+    in-out property <string> confirm-summary: "";
+    in-out property <[ReportItem]> report-items;
+    in-out property <bool> report-empty: true;
+    in-out property <string> report-before: "—";
+    in-out property <string> report-recovered: "—";
+    in-out property <string> report-after: "—";
+    in-out property <string> report-counts-text: "—";
+    in-out property <bool> report-dry-run: false;
+    in-out property <[RootEntry]> roots;
+    in-out property <[ExclusionEntry]> exclusions;
+    in-out property <string> root-input: "";
+    in-out property <string> exclusion-input: "";
+    in-out property <string> settings-error: "";
+    in-out property <string> settings-notice: "";
+    in-out property <bool> docker-available: false;
+    in-out property <bool> docker-busy: false;
+    in-out property <string> docker-output: "";
+    in-out property <bool> go-available: false;
+    in-out property <bool> go-busy: false;
+    in-out property <string> go-cache-size: "—";
+    in-out property <string> go-output: "";
+
+    // ==== Actions vers Rust ====
+    callback scan();
+    callback toggle-item(int);
+    callback select-all();
+    callback select-none();
+    callback select-invert();
+    callback protect-item(int);
+    callback open-confirm();
+    callback confirm-clean();
+    callback cancel-clean();
+    callback goto(int);
+    callback add-root(string);
+    callback remove-root(int);
+    callback add-exclusion(string);
+    callback remove-exclusion(int);
+    callback set-dry-run-default(bool);
+    callback docker-df();
+    callback docker-prune();
+    callback go-clean();
+    callback go-refresh();
+
+    HorizontalLayout {
+        // ===================== Barre latérale =====================
+        Rectangle {
+            width: 216px;
+            background: Theme.sidebar;
+
+            VerticalLayout {
+                padding: 16px;
+                spacing: 4px;
+
+                HorizontalLayout {
+                    spacing: 10px;
+                    alignment: start;
+                    cross-axis-alignment: center;
+                    BrandMark { }
+                    VerticalLayout {
+                        alignment: center;
+                        spacing: 1px;
+                        Text {
+                            text: "dev-cleaner";
+                            color: #f9fafb;
+                            font-size: 14px;
+                            font-weight: 700;
+                        }
+                        Text {
+                            text: "Nettoyage local";
+                            color: Theme.sidebar-muted;
+                            font-size: 11px;
+                        }
+                    }
+                }
+
+                Rectangle { height: 14px; }
+                Rectangle {
+                    height: 1px;
+                    background: Theme.sidebar-hi;
+                }
+                Rectangle { height: 8px; }
+
+                SidebarItem {
+                    icon-kind: 0;
+                    label: "Analyse";
+                    active: root.view == 0;
+                    activated => { root.goto(0); }
+                }
+                SidebarItem {
+                    icon-kind: 1;
+                    label: "Rapport";
+                    active: root.view == 1;
+                    activated => { root.goto(1); }
+                }
+                SidebarItem {
+                    icon-kind: 2;
+                    label: "Outils";
+                    active: root.view == 2;
+                    activated => { root.goto(2); }
+                }
+                SidebarItem {
+                    icon-kind: 3;
+                    label: "Paramètres";
+                    active: root.view == 3;
+                    activated => { root.goto(3); }
+                }
+
+                Rectangle { vertical-stretch: 1; }
+
+                Rectangle {
+                    height: 1px;
+                    background: Theme.sidebar-hi;
+                }
+                Rectangle { height: 10px; }
+                Text {
+                    text: "100 % local · aucune donnée envoyée";
+                    color: Theme.sidebar-muted;
+                    font-size: 10px;
+                    wrap: word-wrap;
+                }
+            }
+        }
+
+        // ===================== Zone principale =====================
+        VerticalLayout {
+            // ------------------------------------------------------
+            // Vue 0 : Analyse
+            // ------------------------------------------------------
+            if root.view == 0 : VerticalLayout {
+                vertical-stretch: 1;
+                padding: 18px;
+                spacing: 12px;
+
+                HorizontalLayout {
+                    spacing: 8px;
+                    cross-axis-alignment: center;
+
+                    VerticalLayout {
+                        horizontal-stretch: 1;
+                        alignment: center;
+                        spacing: 2px;
+                        Text {
+                            text: "Artefacts détectés";
+                            font-size: 20px;
+                            font-weight: 700;
+                            color: Theme.text;
+                        }
+                        Text {
+                            text: root.scanning ? "Analyse en cours…"
+                                : (root.scan-subtitle == ""
+                                    ? "Lancez une analyse pour rechercher les artefacts reconnus."
+                                    : root.scan-subtitle);
+                            font-size: 12px;
+                            color: Theme.muted;
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        cross-axis-alignment: center;
+                        Text {
+                            text: "Simulation";
+                            color: Theme.muted;
+                            font-size: 12px;
+                            vertical-alignment: center;
+                        }
+                        DcToggle {
+                            checked <=> root.dry-run;
+                        }
+                    }
+
+                    DcButton {
+                        text: root.scanning ? "Analyse…" : "Analyser";
+                        primary: true;
+                        disabled: root.scanning || !root.has-roots;
+                        clicked => { root.scan(); }
+                    }
+
+                    DcButton {
+                        text: root.clean-label;
+                        danger: true;
+                        disabled: root.selected-count == 0 || root.scanning;
+                        clicked => { root.open-confirm(); }
+                    }
+                }
+
+                if root.has-artifacts || root.scanning : HorizontalLayout {
+                    spacing: 12px;
+                    SummaryCard {
+                        title: "Artefacts détectés";
+                        value: root.artifact-label;
+                    }
+                    SummaryCard {
+                        title: "Espace total des artefacts";
+                        value: root.total-size-text;
+                    }
+                    SummaryCard {
+                        title: "Sélection";
+                        value: root.selected-label-short;
+                        value-color: Theme.accent-strong;
+                    }
+                }
+
+                if root.has-artifacts && !root.scanning : HorizontalLayout {
+                    spacing: 8px;
+                    DcButton {
+                        text: "Tout sélectionner";
+                        small: true;
+                        clicked => { root.select-all(); }
+                    }
+                    DcButton {
+                        text: "Tout décocher";
+                        small: true;
+                        clicked => { root.select-none(); }
+                    }
+                    DcButton {
+                        text: "Inverser";
+                        small: true;
+                        clicked => { root.select-invert(); }
+                    }
+                    Rectangle { horizontal-stretch: 1; }
+                    Text {
+                        text: root.selected-label-short + " sélectionnés";
+                        color: Theme.muted;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                    }
+                }
+
+                Rectangle {
+                    vertical-stretch: 1;
+                    background: Theme.card;
+                    border-radius: 8px;
+                    border-width: 1px;
+                    border-color: Theme.border;
+                    clip: true;
+
+                if root.has-artifacts : Rectangle {
+                    x: 0;
+                    y: 0;
+                    width: parent.width;
+                    height: 30px;
+                    background: Theme.bg;
+                    HorizontalLayout {
+                        padding-left: 12px;
+                        padding-right: 12px;
+                        spacing: 12px;
+                        cross-axis-alignment: center;
+                        Rectangle { width: 16px; }
+                        Rectangle { width: 28px; }
+                        Text {
+                            text: "PROJET / ARTEFACT";
+                            color: Theme.faint;
+                            font-size: 10px;
+                            font-weight: 700;
+                            horizontal-stretch: 1;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: "TAILLE";
+                            color: Theme.faint;
+                            font-size: 10px;
+                            font-weight: 700;
+                            width: 86px;
+                            horizontal-alignment: right;
+                            vertical-alignment: center;
+                        }
+                        Text {
+                            text: "ACTION";
+                            color: Theme.faint;
+                            font-size: 10px;
+                            font-weight: 700;
+                            width: 86px;
+                            horizontal-alignment: center;
+                            vertical-alignment: center;
+                        }
+                    }
+                    Rectangle {
+                        y: parent.height - 1px;
+                        height: 1px;
+                        width: parent.width;
+                        background: Theme.border;
+                    }
+                }
+
+                if root.has-artifacts : ListView {
+                    x: 0;
+                    y: 30px;
+                    width: parent.width;
+                    height: parent.height - 30px;
+                    for item[i] in root.artifacts : ArtifactRow {
+                        item: item;
+                        index: i;
+                        toggle => { root.toggle-item(i); }
+                        protect => { root.protect-item(i); }
+                    }
+                }
+
+                if !root.has-artifacts && !root.scanning : VerticalLayout {
+                        x: 0;
+                        y: 0;
+                        width: parent.width;
+                        height: parent.height;
+                        alignment: center;
+                        spacing: 12px;
+
+                        if !root.has-roots : VerticalLayout {
+                            alignment: center;
+                            spacing: 12px;
+                            Text {
+                                text: "Aucun répertoire racine configuré";
+                                font-size: 16px;
+                                font-weight: 700;
+                                color: Theme.text;
+                                horizontal-alignment: center;
+                            }
+                            Text {
+                                text: "Indiquez les répertoires qui contiennent vos projets de développement.";
+                                color: Theme.muted;
+                                font-size: 13px;
+                                horizontal-alignment: center;
+                            }
+                            HorizontalLayout {
+                                alignment: center;
+                                DcButton {
+                                    text: "Configurer les répertoires";
+                                    primary: true;
+                                    clicked => { root.goto(3); }
+                                }
+                            }
+                        }
+
+                        if root.has-roots : VerticalLayout {
+                            alignment: center;
+                            spacing: 8px;
+                            Text {
+                                text: "Aucun artefact reconnu";
+                                font-size: 15px;
+                                font-weight: 700;
+                                color: Theme.text;
+                                horizontal-alignment: center;
+                            }
+                            Text {
+                                text: "Vos répertoires sont déjà propres. Relancez l'analyse après un prochain build.";
+                                color: Theme.muted;
+                                font-size: 12px;
+                                horizontal-alignment: center;
+                            }
+                        }
+                    }
+
+                    if root.scanning && !root.has-artifacts : VerticalLayout {
+                        x: 0;
+                        y: 0;
+                        width: parent.width;
+                        height: parent.height;
+                        alignment: center;
+                        spacing: 10px;
+                        Text {
+                            text: "⌛";
+                            font-size: 26px;
+                            horizontal-alignment: center;
+                        }
+                        Text {
+                            text: "Parcours des répertoires…";
+                            color: Theme.muted;
+                            font-size: 13px;
+                            horizontal-alignment: center;
+                        }
+                    }
+                }
+            }
+
+            // ------------------------------------------------------
+            // Vue 1 : Rapport
+            // ------------------------------------------------------
+            if root.view == 1 : VerticalLayout {
+                vertical-stretch: 1;
+                padding: 18px;
+                spacing: 12px;
+
+                if root.report-empty : VerticalLayout {
+                    vertical-stretch: 1;
+                    alignment: center;
+                    spacing: 10px;
+                    Text {
+                        text: "Aucun nettoyage effectué";
+                        font-size: 16px;
+                        font-weight: 700;
+                        color: Theme.text;
+                        horizontal-alignment: center;
+                    }
+                    Text {
+                        text: "Lancez une analyse, sélectionnez des artefacts puis validez le nettoyage.";
+                        color: Theme.muted;
+                        font-size: 13px;
+                        horizontal-alignment: center;
+                    }
+                    HorizontalLayout {
+                        alignment: center;
+                        DcButton {
+                            text: "Aller à l'analyse";
+                            primary: true;
+                            clicked => { root.goto(0); }
+                        }
+                    }
+                }
+
+                if !root.report-empty : VerticalLayout {
+                    vertical-stretch: 1;
+                    spacing: 12px;
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        cross-axis-alignment: center;
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            alignment: center;
+                            spacing: 2px;
+                            Text {
+                                text: "Rapport";
+                                font-size: 20px;
+                                font-weight: 700;
+                                color: Theme.text;
+                            }
+                            Text {
+                                text: root.report-dry-run ? "Dernière opération : simulation" : "Dernière opération : nettoyage";
+                                color: Theme.muted;
+                                font-size: 12px;
+                            }
+                        }
+                        DcButton {
+                            text: "Nouvelle analyse";
+                            clicked => { root.goto(0); root.scan(); }
+                        }
+                        DcButton {
+                            text: "Voir l'analyse";
+                            clicked => { root.goto(0); }
+                        }
+                    }
+
+                    if root.report-dry-run : Rectangle {
+                        height: 44px;
+                        border-radius: 8px;
+                        background: Theme.warn-soft;
+                        HorizontalLayout {
+                            padding-left: 12px;
+                            padding-right: 12px;
+                            spacing: 8px;
+                            cross-axis-alignment: center;
+                            Text {
+                                text: "⚠";
+                                color: Theme.warn;
+                                font-size: 14px;
+                                vertical-alignment: center;
+                            }
+                            Text {
+                                text: "Mode simulation : aucun fichier n'a été supprimé. Désactivez « Simulation » puis relancez pour un nettoyage réel.";
+                                color: #92400e;
+                                font-size: 12px;
+                                vertical-alignment: center;
+                                wrap: word-wrap;
+                                horizontal-stretch: 1;
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 12px;
+                        SummaryCard {
+                            title: "Espace avant";
+                            value: root.report-before;
+                        }
+                        SummaryCard {
+                            title: "Espace récupéré";
+                            value: root.report-recovered;
+                            value-color: root.report-dry-run ? Theme.warn : Theme.ok;
+                        }
+                        SummaryCard {
+                            title: "Espace après";
+                            value: root.report-after;
+                        }
+                        SummaryCard {
+                            title: "Résultats";
+                            value: root.report-counts-text;
+                        }
+                    }
+
+                    Rectangle {
+                        vertical-stretch: 1;
+                        background: Theme.card;
+                        border-radius: 8px;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        clip: true;
+                        Rectangle {
+                            x: 0;
+                            y: 0;
+                            width: parent.width;
+                            height: 30px;
+                            background: Theme.bg;
+                            HorizontalLayout {
+                                padding-left: 12px;
+                                padding-right: 12px;
+                                spacing: 12px;
+                                cross-axis-alignment: center;
+                                Rectangle { width: 72px; }
+                                Text {
+                                    text: "PROJET / ARTEFACT";
+                                    color: Theme.faint;
+                                    font-size: 10px;
+                                    font-weight: 700;
+                                    horizontal-stretch: 1;
+                                    vertical-alignment: center;
+                                }
+                                Text {
+                                    text: "TAILLE";
+                                    color: Theme.faint;
+                                    font-size: 10px;
+                                    font-weight: 700;
+                                    width: 86px;
+                                    horizontal-alignment: right;
+                                    vertical-alignment: center;
+                                }
+                            }
+                            Rectangle {
+                                y: parent.height - 1px;
+                                height: 1px;
+                                width: parent.width;
+                                background: Theme.border;
+                            }
+                        }
+                        ListView {
+                            x: 0;
+                            y: 30px;
+                            width: parent.width;
+                            height: parent.height - 30px;
+                            for item in root.report-items : ReportRow {
+                                item: item;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ------------------------------------------------------
+            // Vue 2 : Outils
+            // ------------------------------------------------------
+            if root.view == 2 : VerticalLayout {
+                vertical-stretch: 1;
+                padding: 18px;
+                spacing: 12px;
+
+                VerticalLayout {
+                    spacing: 2px;
+                    Text {
+                        text: "Outils de nettoyage globaux";
+                        font-size: 20px;
+                        font-weight: 700;
+                        color: Theme.text;
+                    }
+                    Text {
+                        text: "Ces nettoyages sont globaux : ils ne dépendent pas des répertoires configurés.";
+                        color: Theme.muted;
+                        font-size: 12px;
+                    }
+                }
+
+                // ---- Docker ----
+                Rectangle {
+                    background: Theme.card;
+                    border-radius: 8px;
+                    border-width: 1px;
+                    border-color: Theme.border;
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 10px;
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            cross-axis-alignment: center;
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                alignment: center;
+                                spacing: 2px;
+                                Text {
+                                    text: "Docker";
+                                    font-size: 14px;
+                                    font-weight: 700;
+                                    color: Theme.text;
+                                }
+                                Text {
+                                    text: "docker system prune : les volumes sont conservés";
+                                    color: Theme.muted;
+                                    font-size: 12px;
+                                }
+                            }
+                            DcButton {
+                                text: root.docker-busy ? "…" : "Mesurer";
+                                disabled: !root.docker-available || root.docker-busy;
+                                clicked => { root.docker-df(); }
+                            }
+                            DcButton {
+                                text: "Nettoyer";
+                                danger: true;
+                                disabled: !root.docker-available || root.docker-busy;
+                                clicked => { root.docker-prune(); }
+                            }
+                        }
+
+                        if !root.docker-available : Text {
+                            text: "La commande docker est introuvable dans le PATH.";
+                            color: Theme.warn;
+                            font-size: 12px;
+                        }
+
+                        if root.docker-output != "" : Rectangle {
+                            background: #111827;
+                            border-radius: 6px;
+                            border-width: 1px;
+                            border-color: #1f2937;
+                            clip: true;
+                            VerticalLayout {
+                                padding: 12px;
+                                Text {
+                                    text: root.docker-output;
+                                    color: #d1d5db;
+                                    font-size: 10px;
+                                    font-family: "DejaVu Sans Mono";
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                // ---- Go ----
+                Rectangle {
+                    background: Theme.card;
+                    border-radius: 8px;
+                    border-width: 1px;
+                    border-color: Theme.border;
+                    VerticalLayout {
+                        padding: 16px;
+                        spacing: 10px;
+
+                        HorizontalLayout {
+                            spacing: 8px;
+                            cross-axis-alignment: center;
+                            VerticalLayout {
+                                horizontal-stretch: 1;
+                                alignment: center;
+                                spacing: 2px;
+                                Text {
+                                    text: "Go : cache de compilation";
+                                    font-size: 14px;
+                                    font-weight: 700;
+                                    color: Theme.text;
+                                }
+                                Text {
+                                    text: "go clean -cache -testcache (sources et modules intacts) · cache : " + root.go-cache-size;
+                                    color: Theme.muted;
+                                    font-size: 12px;
+                                }
+                            }
+                            DcButton {
+                                text: root.go-busy ? "…" : "Actualiser";
+                                disabled: !root.go-available || root.go-busy;
+                                clicked => { root.go-refresh(); }
+                            }
+                            DcButton {
+                                text: "Nettoyer";
+                                danger: true;
+                                disabled: !root.go-available || root.go-busy;
+                                clicked => { root.go-clean(); }
+                            }
+                        }
+
+                        if !root.go-available : Text {
+                            text: "La commande go est introuvable dans le PATH.";
+                            color: Theme.warn;
+                            font-size: 12px;
+                        }
+
+                        if root.go-output != "" : Rectangle {
+                            background: #111827;
+                            border-radius: 6px;
+                            border-width: 1px;
+                            border-color: #1f2937;
+                            clip: true;
+                            VerticalLayout {
+                                padding: 12px;
+                                Text {
+                                    text: root.go-output;
+                                    color: #d1d5db;
+                                    font-size: 10px;
+                                    font-family: "DejaVu Sans Mono";
+                                    wrap: word-wrap;
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Rectangle { vertical-stretch: 1; }
+            }
+
+            // ------------------------------------------------------
+            // Vue 3 : Paramètres
+            // ------------------------------------------------------
+            if root.view == 3 : ScrollView {
+                vertical-stretch: 1;
+                VerticalLayout {
+                    padding: 18px;
+                    spacing: 12px;
+
+                    Text {
+                        text: "Paramètres";
+                        font-size: 20px;
+                        font-weight: 700;
+                        color: Theme.text;
+                    }
+
+                    if root.settings-error != "" : Rectangle {
+                        background: Theme.danger-soft;
+                        border-radius: 8px;
+                        HorizontalLayout {
+                            padding: 12px;
+                            Text {
+                                text: "⚠ " + root.settings-error;
+                                color: Theme.danger;
+                                font-size: 12px;
+                                wrap: word-wrap;
+                                horizontal-stretch: 1;
+                            }
+                        }
+                    }
+
+                    if root.settings-notice != "" : Rectangle {
+                        background: Theme.ok-soft;
+                        border-radius: 8px;
+                        HorizontalLayout {
+                            padding: 12px;
+                            Text {
+                                text: "✓ " + root.settings-notice;
+                                color: Theme.ok;
+                                font-size: 12px;
+                                wrap: word-wrap;
+                                horizontal-stretch: 1;
+                            }
+                        }
+                    }
+
+                    // ---- Racines ----
+                    Rectangle {
+                        background: Theme.card;
+                        border-radius: 8px;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 10px;
+
+                            Text {
+                                text: "Répertoires racines analysés";
+                                font-size: 14px;
+                                font-weight: 700;
+                                color: Theme.text;
+                            }
+                            Text {
+                                text: "Chaque racine est parcourue récursivement (profondeur 12, liens symboliques ignorés). ~ est accepté.";
+                                color: Theme.muted;
+                                font-size: 12px;
+                                wrap: word-wrap;
+                            }
+
+                            for root-entry[i] in root.roots : HorizontalLayout {
+                                spacing: 10px;
+                                Text {
+                                    text: root-entry.path;
+                                    font-size: 13px;
+                                    color: Theme.text;
+                                    overflow: elide;
+                                    horizontal-stretch: 1;
+                                    vertical-alignment: center;
+                                }
+                                if !root-entry.valid : VerticalLayout {
+                                    alignment: center;
+                                    Rectangle {
+                                        height: 20px;
+                                        border-radius: 5px;
+                                        background: Theme.warn-soft;
+                                        HorizontalLayout {
+                                            padding-left: 6px;
+                                            padding-right: 6px;
+                                            alignment: center;
+                                            Text {
+                                                text: "introuvable";
+                                                color: Theme.warn;
+                                                font-size: 11px;
+                                                vertical-alignment: center;
+                                            }
+                                        }
+                                    }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    DcButton {
+                                        text: "Retirer";
+                                        small: true;
+                                        clicked => { root.remove-root(i); }
+                                    }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 8px;
+                                LineEdit {
+                                    placeholder-text: "Chemin du répertoire, ex. ~/Projects";
+                                    text <=> root.root-input;
+                                    height: 32px;
+                                    horizontal-stretch: 1;
+                                    accepted(text) => { root.add-root(text); }
+                                }
+                                DcButton {
+                                    text: "Ajouter";
+                                    primary: true;
+                                    clicked => { root.add-root(root.root-input); }
+                                }
+                            }
+
+                            if root.roots.length == 0 : Text {
+                                text: "Aucune racine configurée : l'analyse n'a rien à parcourir.";
+                                color: Theme.faint;
+                                font-size: 12px;
+                            }
+                        }
+                    }
+
+                    // ---- Exclusions ----
+                    Rectangle {
+                        background: Theme.card;
+                        border-radius: 8px;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 10px;
+
+                            Text {
+                                text: "Projets protégés (exclusions)";
+                                font-size: 14px;
+                                font-weight: 700;
+                                color: Theme.text;
+                            }
+                            Text {
+                                text: "Chemin de projet absolu (ex. ~/Work/client-a) ou motif de nom (ex. *-prod). Les artefacts protégés ne peuvent pas être sélectionnés.";
+                                color: Theme.muted;
+                                font-size: 12px;
+                                wrap: word-wrap;
+                            }
+
+                            for excl[i] in root.exclusions : HorizontalLayout {
+                                spacing: 10px;
+                                Text {
+                                    text: excl.pattern;
+                                    font-size: 13px;
+                                    color: Theme.text;
+                                    overflow: elide;
+                                    horizontal-stretch: 1;
+                                    vertical-alignment: center;
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    DcButton {
+                                        text: "Retirer";
+                                        small: true;
+                                        clicked => { root.remove-exclusion(i); }
+                                    }
+                                }
+                            }
+
+                            HorizontalLayout {
+                                spacing: 8px;
+                                LineEdit {
+                                    placeholder-text: "Chemin de projet ou motif, ex. ~/Work/client-a";
+                                    text <=> root.exclusion-input;
+                                    height: 32px;
+                                    horizontal-stretch: 1;
+                                    accepted(text) => { root.add-exclusion(text); }
+                                }
+                                DcButton {
+                                    text: "Ajouter";
+                                    primary: true;
+                                    clicked => { root.add-exclusion(root.exclusion-input); }
+                                }
+                            }
+
+                            if root.exclusions.length == 0 : Text {
+                                text: "Aucune exclusion : tous les projets détectés sont nettoyables.";
+                                color: Theme.faint;
+                                font-size: 12px;
+                            }
+                        }
+                    }
+
+                    // ---- Préférences ----
+                    Rectangle {
+                        background: Theme.card;
+                        border-radius: 8px;
+                        border-width: 1px;
+                        border-color: Theme.border;
+                        VerticalLayout {
+                            padding: 16px;
+                            spacing: 10px;
+
+                            Text {
+                                text: "Préférences";
+                                font-size: 14px;
+                                font-weight: 700;
+                                color: Theme.text;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 10px;
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    spacing: 2px;
+                                    Text {
+                                        text: "Mode simulation par défaut (dry-run)";
+                                        font-size: 13px;
+                                        color: Theme.text;
+                                    }
+                                    Text {
+                                        text: "Au démarrage, la simulation est activée : rien n'est supprimé sans votre validation explicite.";
+                                        color: Theme.muted;
+                                        font-size: 12px;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    DcToggle {
+                                        checked <=> root.dry-run-default;
+                                        toggled => {
+                                            root.set-dry-run-default(root.dry-run-default);
+                                        }
+                                    }
+                                }
+                            }
+
+                            if root.startup-warning != "" : Text {
+                                text: "Au démarrage : " + root.startup-warning;
+                                color: Theme.warn;
+                                font-size: 12px;
+                                wrap: word-wrap;
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ------------------------------------------------------
+            // Barre d'état
+            // ------------------------------------------------------
+            Rectangle {
+                height: 42px;
+                background: #ffffff;
+
+                Rectangle {
+                    x: 0;
+                    y: 0;
+                    height: 1px;
+                    width: parent.width;
+                    background: Theme.border;
+                }
+
+                HorizontalLayout {
+                    padding-left: 14px;
+                    padding-right: 14px;
+                    spacing: 12px;
+
+                    Text {
+                        text: root.status-text;
+                        color: Theme.muted;
+                        font-size: 12px;
+                        vertical-alignment: center;
+                        overflow: elide;
+                        horizontal-stretch: 1;
+                    }
+
+                    if root.progress-active : Rectangle {
+                        width: 120px;
+                        height: 6px;
+                        border-radius: 3px;
+                        background: #e2e8f0;
+                        clip: true;
+                        Rectangle {
+                            x: root.progress-value * (parent.width - self.width);
+                            width: 40px;
+                            height: parent.height;
+                            border-radius: 3px;
+                            background: Theme.accent;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // ===================== Boîte de confirmation =====================
+    if root.confirm-visible : Rectangle {
+        background: #0f172a66;
+        width: root.width;
+        height: root.height;
+
+        // Bloque toute interaction avec la fenêtre derrière.
+        TouchArea { }
+
+        VerticalLayout {
+            alignment: center;
+            cross-axis-alignment: center;
+
+            Rectangle {
+                width: 560px;
+                background: Theme.card;
+                border-radius: 10px;
+                border-width: 1px;
+                border-color: Theme.border;
+
+                VerticalLayout {
+                    padding: 20px;
+                    spacing: 12px;
+
+                    Text {
+                        text: root.dry-run ? "Confirmer la simulation" : "Confirmer le nettoyage";
+                        font-size: 16px;
+                        font-weight: 700;
+                        color: root.dry-run ? Theme.text : Theme.danger;
+                    }
+
+                    Text {
+                        text: root.dry-run
+                            ? "Rien ne sera supprimé : la simulation mesure l'espace qui serait récupéré."
+                            : "Les répertoires sélectionnés vont être supprimés définitivement, avec tout leur contenu. Cette action est irréversible.";
+                        color: Theme.muted;
+                        font-size: 12px;
+                        wrap: word-wrap;
+                    }
+
+                    Text {
+                        text: root.confirm-summary;
+                        font-size: 13px;
+                        font-weight: 700;
+                        color: Theme.text;
+                    }
+
+                    Rectangle {
+                        height: 150px;
+                        background: Theme.bg;
+                        border-radius: 6px;
+                        border-width: 1px;
+                        border-color: Theme.divider;
+                        clip: true;
+                        ListView {
+                            x: 0;
+                            y: 0;
+                            width: parent.width;
+                            height: parent.height;
+                            for item in root.confirm-items : ConfirmRow {
+                                item: item;
+                            }
+                        }
+                    }
+
+                    HorizontalLayout {
+                        spacing: 8px;
+                        alignment: end;
+                        DcButton {
+                            text: "Annuler";
+                            clicked => { root.cancel-clean(); }
+                        }
+                        DcButton {
+                            text: root.dry-run ? "Lancer la simulation" : "Supprimer définitivement";
+                            primary: root.dry-run;
+                            danger: !root.dry-run;
+                            solid: !root.dry-run;
+                            clicked => { root.confirm-clean(); }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

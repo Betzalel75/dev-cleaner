@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <title>dev-cleaner</title>
+  <rect width="256" height="256" rx="56" fill="#2563eb"/>
+  <path transform="translate(9.15 9.15) scale(0.93)" fill="#ffffff" d="M 76 40 H 136 A 80 80 0 0 0 216 120 V 180 A 36 36 0 0 1 180 216 H 76 A 36 36 0 0 1 40 180 V 76 A 36 36 0 0 1 76 40 Z"/>
+</svg>

@@ -1,0 +1,525 @@
+// Composants d'interface sur mesure : boutons, interrupteur, case à cocher,
+// éléments de navigation, cartes de résumé et lignes de liste.
+//
+// Tout est dessiné avec des primitives Slint (aucune image, aucune icône
+// embarquée) : le binaire reste léger et le style homogène.
+
+import { Theme, ArtifactItem, ReportItem } from "common.slint";
+
+// ---------------------------------------------------------------------------
+// Bouton. Variantes : primaire (accent), danger (rouge), fantôme (bordure).
+// ---------------------------------------------------------------------------
+export component DcButton inherits Rectangle {
+    in property <string> text;
+    in property <bool> primary: false;
+    in property <bool> danger: false;
+    in property <bool> solid: false;
+    in property <bool> small: false;
+    in property <bool> disabled: false;
+    callback clicked();
+
+    height: root.small ? 26px : 32px;
+    border-radius: 6px;
+    background: root.disabled ? Theme.bg
+        : root.primary ? (ta.pressed ? Theme.accent-strong : Theme.accent)
+        : root.danger ? (root.solid
+            ? (ta.pressed ? Theme.danger-strong : Theme.danger)
+            : (ta.pressed || ta.has-hover ? Theme.danger-soft-hover : Theme.danger-soft))
+        : (ta.pressed || ta.has-hover ? Theme.hover : Theme.card);
+    border-width: root.primary || (root.danger && root.solid) ? 0px : 1px;
+    border-color: root.disabled ? Theme.border
+        : root.danger ? Theme.danger-border
+        : Theme.border-strong;
+    animate background { duration: 100ms; }
+
+    ta := TouchArea {
+        enabled: !root.disabled;
+        clicked => { root.clicked(); }
+    }
+
+    HorizontalLayout {
+        alignment: center;
+        padding-left: root.small ? 10px : 14px;
+        padding-right: root.small ? 10px : 14px;
+        Text {
+            text: root.text;
+            vertical-alignment: center;
+            font-size: root.small ? 12px : 13px;
+            font-weight: 600;
+            color: root.disabled ? Theme.faint
+                : root.primary || (root.danger && root.solid) ? #ffffff
+                : root.danger ? Theme.danger
+                : Theme.text;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Icônes de navigation dessinées en vectoriel (aucune police d'icônes).
+// ---------------------------------------------------------------------------
+component NavIcon inherits Rectangle {
+    in property <int> icon-kind;
+    in property <color> tint: Theme.sidebar-muted;
+
+    width: 16px;
+    height: 16px;
+
+    Path {
+        width: 16px;
+        height: 16px;
+        viewbox-x: 0;
+        viewbox-y: 0;
+        viewbox-width: 16;
+        viewbox-height: 16;
+        commands: root.icon-kind == 0
+            ? "M 2 7 A 5 5 0 1 0 12 7 A 5 5 0 1 0 2 7 M 10.5 10.5 L 14 14"
+            : root.icon-kind == 1
+                ? "M 2.5 4 H 13.5 M 2.5 8 H 13.5 M 2.5 12 H 9"
+                : root.icon-kind == 2
+                    ? "M 2 3 H 14 V 13 H 2 Z M 4.5 6.5 L 6.5 8.5 L 4.5 10.5 M 8.5 10.5 H 11.5"
+                    : "M 2.5 4.5 H 13.5 M 2.5 8 H 13.5 M 2.5 11.5 H 13.5 M 6 2.5 V 6.5 M 10 6 V 10 M 7.5 10 V 14";
+        stroke: root.tint;
+        stroke-width: 1.5px;
+        fill: transparent;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Marque de l'application : bloc à angle découpé ("clean cut").
+// ---------------------------------------------------------------------------
+export component BrandMark inherits Rectangle {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: Theme.accent;
+
+    Path {
+        x: 5px;
+        y: 5px;
+        width: 18px;
+        height: 18px;
+        viewbox-x: 40;
+        viewbox-y: 40;
+        viewbox-width: 176;
+        viewbox-height: 176;
+        commands: "M 76 40 H 136 A 80 80 0 0 0 216 120 V 180 A 36 36 0 0 1 180 216 H 76 A 36 36 0 0 1 40 180 V 76 A 36 36 0 0 1 76 40 Z";
+        fill: #ffffff;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Interrupteur (mode simulation…).
+// ---------------------------------------------------------------------------
+export component DcToggle inherits Rectangle {
+    in-out property <bool> checked: false;
+    callback toggled();
+
+    width: 36px;
+    height: 20px;
+    border-radius: 10px;
+    background: root.checked ? Theme.accent : #cbd5e1;
+    animate background { duration: 120ms; }
+
+    Rectangle {
+        x: root.checked ? parent.width - self.width - 3px : 3px;
+        y: (parent.height - self.height) / 2;
+        width: 14px;
+        height: 14px;
+        border-radius: 7px;
+        background: #ffffff;
+        animate x { duration: 120ms; easing: ease-in-out; }
+    }
+
+    TouchArea {
+        clicked => {
+            root.checked = !root.checked;
+            root.toggled();
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Case à cocher (déléguée à l'affichage : l'état vit dans le modèle Rust).
+// ---------------------------------------------------------------------------
+export component DcCheckBox inherits Rectangle {
+    in property <bool> checked: false;
+    in property <bool> disabled: false;
+    callback toggled();
+
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    background: root.checked ? Theme.accent : Theme.card;
+    border-width: root.checked ? 0px : 1px;
+    border-color: root.disabled ? Theme.border : (root.checked ? Theme.accent : Theme.border-strong);
+    animate background { duration: 100ms; }
+
+    if root.checked : Text {
+        text: "✓";
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 800;
+        width: parent.width;
+        height: parent.height;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+
+    TouchArea {
+        enabled: !root.disabled;
+        clicked => { root.toggled(); }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Entrée de la barre latérale.
+// ---------------------------------------------------------------------------
+export component SidebarItem inherits Rectangle {
+    in property <int> icon-kind;
+    in property <string> label;
+    in property <bool> active: false;
+    callback activated();
+
+    height: 36px;
+    border-radius: 6px;
+    background: root.active ? Theme.sidebar-hi : (ta.has-hover ? Theme.sidebar-hover : transparent);
+    animate background { duration: 100ms; }
+
+    ta := TouchArea {
+        clicked => { root.activated(); }
+    }
+
+    HorizontalLayout {
+        alignment: start;
+        cross-axis-alignment: center;
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 10px;
+        NavIcon {
+            icon-kind: root.icon-kind;
+            tint: root.active ? #93c5fd : Theme.sidebar-muted;
+        }
+        Text {
+            text: root.label;
+            color: root.active ? #f9fafb : Theme.sidebar-text;
+            font-size: 13px;
+            font-weight: root.active ? 600 : 500;
+            vertical-alignment: center;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Carte de résumé (compteurs de l'analyse et du rapport).
+// ---------------------------------------------------------------------------
+export component SummaryCard inherits Rectangle {
+    in property <string> title;
+    in property <string> value;
+    in property <color> value-color: Theme.text;
+
+    background: Theme.card;
+    border-radius: 8px;
+    border-width: 1px;
+    border-color: Theme.border;
+    height: 58px;
+
+    VerticalLayout {
+        padding: 12px;
+        spacing: 2px;
+        Text {
+            text: root.title;
+            color: Theme.muted;
+            font-size: 11px;
+            font-weight: 600;
+        }
+        Text {
+            text: root.value;
+            color: root.value-color;
+            font-size: 17px;
+            font-weight: 700;
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Ligne d'artefact : case à cocher, badge écosystème, projet, taille,
+// protection. Clic n'importe où = (dé)sélection.
+// ---------------------------------------------------------------------------
+export component ArtifactRow inherits Rectangle {
+    in property <ArtifactItem> item;
+    in property <int> index;
+    callback toggle(int);
+    callback protect(int);
+
+    height: 56px;
+    background: root.item.selected ? Theme.accent-soft : (row-ta.has-hover ? Theme.hover : transparent);
+    animate background { duration: 90ms; }
+
+    if root.item.selected : Rectangle {
+        x: 0;
+        y: 0;
+        width: 2px;
+        height: parent.height;
+        background: Theme.accent;
+    }
+
+    row-ta := TouchArea {
+        clicked => { root.toggle(root.index); }
+    }
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 12px;
+        cross-axis-alignment: center;
+
+        VerticalLayout {
+            cross-axis-alignment: center;
+            DcCheckBox {
+                checked: root.item.selected;
+                disabled: root.item.protected;
+                toggled => { root.toggle(root.index); }
+            }
+        }
+
+        VerticalLayout {
+            cross-axis-alignment: center;
+            Rectangle {
+                width: 28px;
+                height: 28px;
+                border-radius: 6px;
+                background: root.item.badge-color;
+                Text {
+                    text: root.item.badge;
+                    color: #ffffff;
+                    font-size: 10px;
+                    font-weight: 800;
+                    width: parent.width;
+                    height: parent.height;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        VerticalLayout {
+            cross-axis-alignment: stretch;
+            alignment: center;
+            spacing: 1px;
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                cross-axis-alignment: center;
+                Text {
+                    text: root.item.project;
+                    color: Theme.text;
+                    font-size: 13px;
+                    font-weight: 600;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                }
+                if root.item.protected : Rectangle {
+                    height: 17px;
+                    border-radius: 4px;
+                    background: Theme.warn-soft;
+                    HorizontalLayout {
+                        padding-left: 5px;
+                        padding-right: 5px;
+                        alignment: center;
+                        Text {
+                            text: "protégé";
+                            color: Theme.warn;
+                            font-size: 10px;
+                            font-weight: 700;
+                            vertical-alignment: center;
+                        }
+                    }
+                }
+            }
+            Text {
+                text: root.item.ecosystem + " · " + root.item.toolchain + " · " + root.item.kind;
+                color: Theme.muted;
+                font-size: 11px;
+                overflow: elide;
+            }
+            Text {
+                text: root.item.path;
+                color: Theme.faint;
+                font-size: 10px;
+                font-family: "DejaVu Sans Mono";
+                overflow: elide;
+            }
+        }
+
+        Text {
+            text: root.item.size-text;
+            color: Theme.text;
+            font-size: 12px;
+            font-weight: 600;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+            width: 86px;
+        }
+
+        VerticalLayout {
+            width: 86px;
+            cross-axis-alignment: center;
+            alignment: center;
+            DcButton {
+                text: root.item.protected ? "Déprotéger" : "Protéger";
+                small: true;
+                width: 86px;
+                clicked => { root.protect(root.index); }
+            }
+        }
+    }
+
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        width: parent.width;
+        background: Theme.divider;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Ligne de rapport : statut coloré, projet, taille, message d'erreur.
+// ---------------------------------------------------------------------------
+export component ReportRow inherits Rectangle {
+    in property <ReportItem> item;
+
+    height: 52px;
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 12px;
+        cross-axis-alignment: center;
+
+        VerticalLayout {
+            cross-axis-alignment: center;
+            Rectangle {
+                width: 72px;
+                height: 20px;
+                border-radius: 4px;
+                background: root.item.status == 0 ? Theme.ok-soft
+                    : root.item.status == 1 ? Theme.info-soft
+                    : Theme.danger-soft;
+                Text {
+                    text: root.item.status == 0 ? "Supprimé"
+                        : root.item.status == 1 ? "Simulé"
+                        : "Échec";
+                    color: root.item.status == 0 ? Theme.ok
+                        : root.item.status == 1 ? Theme.info
+                        : Theme.danger;
+                    font-size: 10px;
+                    font-weight: 700;
+                    width: parent.width;
+                    height: parent.height;
+                    horizontal-alignment: center;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        VerticalLayout {
+            cross-axis-alignment: stretch;
+            alignment: center;
+            spacing: 1px;
+            HorizontalLayout {
+                spacing: 8px;
+                alignment: start;
+                cross-axis-alignment: center;
+                Text {
+                    text: root.item.project;
+                    color: Theme.text;
+                    font-size: 13px;
+                    font-weight: 600;
+                    overflow: elide;
+                    horizontal-stretch: 1;
+                }
+                Text {
+                    text: root.item.ecosystem + " · " + root.item.toolchain;
+                    color: Theme.muted;
+                    font-size: 11px;
+                    overflow: elide;
+                }
+            }
+            Text {
+                text: root.item.message == "" ? root.item.path : root.item.message;
+                color: root.item.status == 2 ? Theme.danger : Theme.faint;
+                font-size: 10px;
+                font-family: "DejaVu Sans Mono";
+                overflow: elide;
+            }
+        }
+
+        Text {
+            text: root.item.size-text;
+            color: Theme.text;
+            font-size: 12px;
+            font-weight: 600;
+            vertical-alignment: center;
+            horizontal-alignment: right;
+            width: 86px;
+        }
+    }
+
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        width: parent.width;
+        background: Theme.divider;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Ligne compacte pour la boîte de confirmation : projet, chemin, taille.
+// ---------------------------------------------------------------------------
+export component ConfirmRow inherits Rectangle {
+    in property <ReportItem> item;
+
+    height: 38px;
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        spacing: 10px;
+        cross-axis-alignment: center;
+
+        Text {
+            text: root.item.project;
+            font-size: 12px;
+            font-weight: 600;
+            color: Theme.text;
+            vertical-alignment: center;
+            width: 140px;
+            overflow: elide;
+        }
+        Text {
+            text: root.item.path;
+            font-size: 10px;
+            font-family: "DejaVu Sans Mono";
+            color: Theme.faint;
+            vertical-alignment: center;
+            horizontal-stretch: 1;
+            overflow: elide;
+        }
+        Text {
+            text: root.item.size-text;
+            font-size: 12px;
+            font-weight: 600;
+            color: Theme.text;
+            vertical-alignment: center;
+            width: 72px;
+            horizontal-alignment: right;
+        }
+    }
+
+    Rectangle {
+        y: parent.height - 1px;
+        height: 1px;
+        width: parent.width;
+        background: Theme.divider;
+    }
+}

@@ -1,0 +1,33 @@
+[package]
+name = "dev-cleaner"
+version = "2.0.0"
+edition = "2021"
+rust-version = "1.95"
+description = "Nettoyage interactif des artefacts de développement interface graphique Slint légère"
+license = "MIT"
+build = "build.rs"
+
+[dependencies]
+# Interface graphique : rendu logiciel (aucun GPU requis), backend winit (X11/Wayland).
+# Le rendu logiciel garde le binaire léger et fonctionne partout, y compris sur
+# machines sans accélération 3D.
+slint = { version = "1.19", default-features = false, features = [
+    "std",
+    "backend-winit",
+    "renderer-software",
+    "software-renderer-systemfonts",
+    "compat-1-18",
+] }
+
+[build-dependencies]
+slint-build = "1.19"
+
+[dev-dependencies]
+tempfile = "3"
+png = "0.17"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = true
+codegen-units = 1

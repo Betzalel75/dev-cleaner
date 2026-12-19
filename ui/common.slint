@@ -1,0 +1,68 @@
+// Palette et types partagés entre les fichiers d'interface.
+
+export global Theme {
+    out property <color> accent: #2563eb;
+    out property <color> accent-strong: #1d4ed8;
+    out property <color> accent-soft: #eff6ff;
+    out property <color> bg: #f6f7f9;
+    out property <color> card: #ffffff;
+    out property <color> border: #e5e7eb;
+    out property <color> border-strong: #d1d5db;
+    out property <color> divider: #eef0f3;
+    out property <color> hover: #f3f4f6;
+    out property <color> text: #111827;
+    out property <color> muted: #4b5563;
+    out property <color> faint: #6b7280;
+    out property <color> sidebar: #111827;
+    out property <color> sidebar-hi: #1f2937;
+    out property <color> sidebar-hover: #1a2332;
+    out property <color> sidebar-text: #d1d5db;
+    out property <color> sidebar-muted: #9ca3af;
+    out property <color> danger: #dc2626;
+    out property <color> danger-strong: #b91c1c;
+    out property <color> danger-soft: #fef2f2;
+    out property <color> danger-soft-hover: #fee2e2;
+    out property <color> danger-border: #fecaca;
+    out property <color> warn: #b45309;
+    out property <color> warn-soft: #fffbeb;
+    out property <color> ok: #15803d;
+    out property <color> ok-soft: #f0fdf4;
+    out property <color> info-soft: #eff6ff;
+    out property <color> info: #1d4ed8;
+}
+
+// Un artefact détecté, affiché dans la liste de l'analyse.
+export struct ArtifactItem {
+    path: string,
+    project: string,
+    ecosystem: string,
+    toolchain: string,
+    kind: string,
+    size-text: string,
+    selected: bool,
+    protected: bool,
+    badge: string,
+    badge-color: color,
+}
+
+// Le résultat du nettoyage d'un artefact (rapport ou confirmation).
+export struct ReportItem {
+    path: string,
+    project: string,
+    ecosystem: string,
+    toolchain: string,
+    size-text: string,
+    status: int,     // 0 = supprimé, 1 = simulé, 2 = échec
+    message: string, // message d'erreur si échec
+}
+
+// Une racine configurée.
+export struct RootEntry {
+    path: string,
+    valid: bool,
+}
+
+// Un motif d'exclusion configuré.
+export struct ExclusionEntry {
+    pattern: string,
+}
