@@ -50,6 +50,7 @@ jobs:
             echo "published=false" >> "$GITHUB_OUTPUT"
           fi
 
+ 
   build-binary:
     needs: semantic-release
     if: needs.semantic-release.outputs.published == 'true'
@@ -71,10 +72,23 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
-      - uses: Swatinem/rust-cache@v2
+      - name: Show Rust versions
+        run: |
+          rustc --version
+          cargo --version
+
+      - name: Diagnose Slint dependencies
+        run: |
+          cargo tree --locked -i slint-macros
+          grep -A12 -B2 'name = "slint-macros"' Cargo.lock
+
+      - name: Clean Slint build artifacts
+        run: |
+          cargo clean -p slint
+          cargo clean -p slint-macros
 
       - name: Build release binary
-        run: cargo build --release --locked
+        run: cargo build --release --locked -vv
 
       - name: Verify GLIBC compatibility
         run: |
@@ -91,6 +105,7 @@ jobs:
           name: dev-cleaner-binary
           path: target/release/dev-cleaner
           retention-days: 1
+ 
 
   build-deb:
     needs: [semantic-release, build-binary]
