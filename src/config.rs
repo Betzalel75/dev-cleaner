@@ -18,6 +18,8 @@ pub struct Config {
     pub exclusions: Vec<String>,
     /// Mode simulation activé par défaut au démarrage.
     pub dry_run_default: bool,
+    /// Thème sombre activé.
+    pub dark_theme: bool,
     /// Avertissements produits au chargement (racines introuvables…).
     pub warnings: Vec<String>,
 }
@@ -33,7 +35,9 @@ impl Config {
         let mut config = Config::default();
         config.roots = load_roots(&dir.join("paths.conf"), &mut config.warnings);
         config.exclusions = load_lines(&dir.join("exclusions.conf"));
-        config.dry_run_default = load_settings(&dir.join("settings.conf"));
+        let settings = load_settings(&dir.join("settings.conf"));
+        config.dry_run_default = settings.dry_run_default;
+        config.dark_theme = settings.dark_theme;
         config
     }
 
@@ -70,7 +74,11 @@ impl Config {
 
         fs::write(
             dir.join("settings.conf"),
-            format!("# dev-cleaner : préférences\n\ndry-run = {}\n", self.dry_run_default),
+            format!(
+                "# dev-cleaner : préférences\n\ndry-run = {}\ntheme = {}\n",
+                self.dry_run_default,
+                if self.dark_theme { "dark" } else { "light" }
+            ),
         )?;
         Ok(())
     }
@@ -83,7 +91,10 @@ impl Config {
         }
         let resolved = normalize(&fs::canonicalize(&expanded).unwrap_or(expanded));
         if self.roots.iter().any(|r| r == &resolved) {
-            return Err(format!("Répertoire déjà configuré : {}", resolved.display()));
+            return Err(format!(
+                "Répertoire déjà configuré : {}",
+                resolved.display()
+            ));
         }
         self.roots.push(resolved.clone());
         Ok(resolved)
@@ -141,18 +152,29 @@ impl Exclusions {
                 names.push(trimmed.to_string());
             }
         }
-        Exclusions { paths, patterns: names }
+        Exclusions {
+            paths,
+            patterns: names,
+        }
     }
 
     /// L'artefact (ou son projet) est-il protégé par une exclusion ?
     pub fn is_protected(&self, artifact: &Path, project_root: &Path) -> bool {
         // Chemins absolus : protègent le projet et tout ce qu'il contient.
-        if self.paths.iter().any(|p| artifact.starts_with(p) || project_root.starts_with(p)) {
+        if self
+            .paths
+            .iter()
+            .any(|p| artifact.starts_with(p) || project_root.starts_with(p))
+        {
             return true;
         }
         // Motifs de nom : comparés au nom de l'artefact ou du projet.
-        let artifact_name = artifact.file_name().map(|s| s.to_string_lossy().into_owned());
-        let project_name = project_root.file_name().map(|s| s.to_string_lossy().into_owned());
+        let artifact_name = artifact
+            .file_name()
+            .map(|s| s.to_string_lossy().into_owned());
+        let project_name = project_root
+            .file_name()
+            .map(|s| s.to_string_lossy().into_owned());
         self.patterns.iter().any(|pattern| {
             artifact_name
                 .as_deref()
@@ -197,7 +219,10 @@ pub fn config_dir() -> PathBuf {
             return home.join("AppData").join("Local").join("dev-cleaner");
         }
         if cfg!(target_os = "macos") {
-            return home.join("Library").join("Application Support").join("dev-cleaner");
+            return home
+                .join("Library")
+                .join("Application Support")
+                .join("dev-cleaner");
         }
         return home.join(".config").join("dev-cleaner");
     }
@@ -285,19 +310,32 @@ fn load_roots(file: &Path, warnings: &mut Vec<String>) -> Vec<PathBuf> {
     roots
 }
 
-/// Lecture de `settings.conf` (paires `clé = valeur`).
-fn load_settings(file: &Path) -> bool {
+/// Préférences lues dans `settings.conf` (paires `clé = valeur`).
+#[derive(Default)]
+struct Settings {
+    dry_run_default: bool,
+    dark_theme: bool,
+}
+
+fn load_settings(file: &Path) -> Settings {
+    let mut settings = Settings::default();
     let Ok(text) = fs::read_to_string(file) else {
-        return false;
+        return settings;
     };
     for line in text.lines() {
         if let Some((key, value)) = line.trim().split_once('=') {
-            if key.trim() == "dry-run" {
-                return matches!(value.trim(), "true" | "1" | "yes" | "oui");
+            match key.trim() {
+                "dry-run" => {
+                    settings.dry_run_default = matches!(value.trim(), "true" | "1" | "yes" | "oui");
+                }
+                "theme" => {
+                    settings.dark_theme = matches!(value.trim(), "dark" | "sombre");
+                }
+                _ => {}
             }
         }
     }
-    false
+    settings
 }
 
 #[cfg(test)]
@@ -335,10 +373,11 @@ mod tests {
         let root = tmp.path().join("dev");
         fs::create_dir(&root).unwrap();
 
-        let mut config = Config {
+        let config = Config {
             roots: vec![root.clone()],
             exclusions: vec!["*-prod".into()],
             dry_run_default: true,
+            dark_theme: true,
             warnings: Vec::new(),
         };
         config.save_to(tmp.path()).unwrap();
@@ -347,6 +386,7 @@ mod tests {
         assert_eq!(reloaded.roots, vec![fs::canonicalize(&root).unwrap()]);
         assert_eq!(reloaded.exclusions, vec!["*-prod"]);
         assert!(reloaded.dry_run_default);
+        assert!(reloaded.dark_theme);
     }
 
     #[test]

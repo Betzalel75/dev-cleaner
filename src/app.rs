@@ -5,9 +5,10 @@
 //! d'événements via un canal, dépouillé par une minuterie de 80 ms.
 //! L'état applicatif n'est manipulé que dans le fil d'événements.
 
-use crate::{AppWindow, ArtifactItem, ExclusionEntry, ReportItem, RootEntry};
+use crate::{AppWindow, ArtifactItem, ExclusionEntry, Palette, ReportItem, RootEntry, Theme};
 use dev_cleaner::sizefmt::human_size;
 use dev_cleaner::{clean, config, report, rules, scan, tools};
+use slint::private_unstable_api::re_exports::ColorScheme;
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 use std::cell::RefCell;
 use std::collections::HashSet;
@@ -19,10 +20,21 @@ use std::time::Duration;
 /// Messages envoyés par les threads de travail vers l'interface.
 enum Msg {
     ScanFound(scan::Artifact),
-    ScanProgress { visited: u64, current: PathBuf },
-    ScanDone { visited: u64 },
-    CleanProgress { done: usize, total: usize },
-    CleanDone { before: u64, results: Vec<clean::CleanResult> },
+    ScanProgress {
+        visited: u64,
+        current: PathBuf,
+    },
+    ScanDone {
+        visited: u64,
+    },
+    CleanProgress {
+        done: usize,
+        total: usize,
+    },
+    CleanDone {
+        before: u64,
+        results: Vec<clean::CleanResult>,
+    },
     DockerDf(tools::ToolResult),
     DockerPrune(tools::ToolResult),
     GoSize(u64),
@@ -80,6 +92,13 @@ pub fn run() -> Result<(), slint::PlatformError> {
         let s = state.borrow();
         app.set_dry_run(s.config.dry_run_default);
         app.set_dry_run_default(s.config.dry_run_default);
+        app.global::<Theme>().set_dark(s.config.dark_theme);
+        app.global::<Palette>()
+            .set_color_scheme(if s.config.dark_theme {
+                ColorScheme::Dark
+            } else {
+                ColorScheme::Light
+            });
         app.set_has_roots(!s.config.roots.is_empty());
         if !s.config.warnings.is_empty() {
             app.set_startup_warning(s.config.warnings.join("\n").into());
@@ -249,9 +268,43 @@ pub fn run() -> Result<(), slint::PlatformError> {
                         app.set_settings_error("".into());
                     }
                     Err(err) => {
-                        app.set_settings_error(
-                            format!("Enregistrement impossible : {err}").into(),
+                        app.set_settings_error(format!("Enregistrement impossible : {err}").into());
+                        app.set_settings_notice("".into());
+                    }
+                }
+            }
+        }
+    });
+    app.on_set_dark_theme({
+        let weak = app.as_weak();
+        let state = state.clone();
+        move |value| {
+            let save_result = {
+                let mut s = state.borrow_mut();
+                s.config.dark_theme = value;
+                s.config.save()
+            };
+            if let Some(app) = weak.upgrade() {
+                app.global::<Theme>().set_dark(value);
+                app.global::<Palette>().set_color_scheme(if value {
+                    ColorScheme::Dark
+                } else {
+                    ColorScheme::Light
+                });
+                match save_result {
+                    Ok(()) => {
+                        app.set_settings_notice(
+                            (if value {
+                                "Thème sombre activé."
+                            } else {
+                                "Thème clair activé."
+                            })
+                            .into(),
                         );
+                        app.set_settings_error("".into());
+                    }
+                    Err(err) => {
+                        app.set_settings_error(format!("Enregistrement impossible : {err}").into());
                         app.set_settings_notice("".into());
                     }
                 }
@@ -322,24 +375,28 @@ pub fn run() -> Result<(), slint::PlatformError> {
         let state = state.clone();
         let models = models.clone();
         let rx = RefCell::new(rx);
-        timer.start(slint::TimerMode::Repeated, Duration::from_millis(80), move || {
-            let app = match weak.upgrade() {
-                Some(app) => app,
-                None => return,
-            };
-            {
-                let inbox = rx.borrow_mut();
-                while let Ok(msg) = inbox.try_recv() {
-                    handle_msg(&app, &state, &models, msg);
+        timer.start(
+            slint::TimerMode::Repeated,
+            Duration::from_millis(80),
+            move || {
+                let app = match weak.upgrade() {
+                    Some(app) => app,
+                    None => return,
+                };
+                {
+                    let inbox = rx.borrow_mut();
+                    while let Ok(msg) = inbox.try_recv() {
+                        handle_msg(&app, &state, &models, msg);
+                    }
                 }
-            }
-            // Barre en dents de scie pendant l'analyse (progression indéterminée).
-            if app.get_scanning() && !app.get_cleaning() {
-                let mut s = state.borrow_mut();
-                s.sawtooth = (s.sawtooth + 0.045) % 1.0;
-                app.set_progress_value(s.sawtooth);
-            }
-        });
+                // Barre en dents de scie pendant l'analyse (progression indéterminée).
+                if app.get_scanning() && !app.get_cleaning() {
+                    let mut s = state.borrow_mut();
+                    s.sawtooth = (s.sawtooth + 0.045) % 1.0;
+                    app.set_progress_value(s.sawtooth);
+                }
+            },
+        );
     }
 
     // Analyse automatique au démarrage si des racines existent.
@@ -359,7 +416,10 @@ fn start_scan(app: &AppWindow, state: &Rc<RefCell<UiState>>, models: &Models, tx
         let mut s = state.borrow_mut();
         s.artifacts.clear();
         s.selected.clear();
-        (s.config.roots.clone(), config::Exclusions::new(&s.config.exclusions))
+        (
+            s.config.roots.clone(),
+            config::Exclusions::new(&s.config.exclusions),
+        )
     };
 
     set_model_rows(&models.artifacts, Vec::new());
@@ -384,10 +444,15 @@ fn start_scan(app: &AppWindow, state: &Rc<RefCell<UiState>>, models: &Models, tx
                 let _ = tx.send(Msg::ScanFound(artifact));
             },
             |visited, current| {
-                let _ = tx.send(Msg::ScanProgress { visited, current: current.to_path_buf() });
+                let _ = tx.send(Msg::ScanProgress {
+                    visited,
+                    current: current.to_path_buf(),
+                });
             },
         );
-        let _ = tx.send(Msg::ScanDone { visited: stats.visited });
+        let _ = tx.send(Msg::ScanDone {
+            visited: stats.visited,
+        });
     });
 }
 
@@ -395,12 +460,7 @@ fn start_scan(app: &AppWindow, state: &Rc<RefCell<UiState>>, models: &Models, tx
 // Messages des threads de travail
 // ===========================================================================
 
-fn handle_msg(
-    app: &AppWindow,
-    state: &Rc<RefCell<UiState>>,
-    models: &Models,
-    msg: Msg,
-) {
+fn handle_msg(app: &AppWindow, state: &Rc<RefCell<UiState>>, models: &Models, msg: Msg) {
     match msg {
         Msg::ScanFound(artifact) => {
             let mut s = state.borrow_mut();
@@ -422,13 +482,19 @@ fn handle_msg(
             {
                 let mut s = state.borrow_mut();
                 s.artifacts.sort_by(|a, b| b.size.cmp(&a.size));
-                let rows: Vec<ArtifactItem> =
-                    s.artifacts.iter().map(|a| artifact_item(a, false)).collect();
+                let rows: Vec<ArtifactItem> = s
+                    .artifacts
+                    .iter()
+                    .map(|a| artifact_item(a, false))
+                    .collect();
                 set_model_rows(&models.artifacts, rows);
             }
             let (count, total) = {
                 let s = state.borrow();
-                (s.artifacts.len(), s.artifacts.iter().map(|a| a.size).sum::<u64>())
+                (
+                    s.artifacts.len(),
+                    s.artifacts.iter().map(|a| a.size).sum::<u64>(),
+                )
             };
             app.set_scanning(false);
             app.set_progress_active(false);
@@ -449,7 +515,11 @@ fn handle_msg(
         }
 
         Msg::CleanProgress { done, total } => {
-            let ratio = if total == 0 { 0.0 } else { done as f32 / total as f32 };
+            let ratio = if total == 0 {
+                0.0
+            } else {
+                done as f32 / total as f32
+            };
             app.set_progress_value(ratio);
             app.set_status_text(format!("Nettoyage : {done}/{total}").into());
         }
@@ -483,8 +553,11 @@ fn handle_msg(
                     s.artifacts.retain(|a| !removed.contains(&a.path));
                 }
                 s.selected.clear();
-                let rows: Vec<ArtifactItem> =
-                    s.artifacts.iter().map(|a| artifact_item(a, false)).collect();
+                let rows: Vec<ArtifactItem> = s
+                    .artifacts
+                    .iter()
+                    .map(|a| artifact_item(a, false))
+                    .collect();
                 set_model_rows(&models.artifacts, rows);
             }
 
@@ -493,9 +566,15 @@ fn handle_msg(
             app.set_progress_value(0.0);
             app.set_status_text(
                 (if dry_run {
-                    format!("Simulation terminée : {} seraient récupérés.", human_size(rep.recovered_bytes))
+                    format!(
+                        "Simulation terminée : {} seraient récupérés.",
+                        human_size(rep.recovered_bytes)
+                    )
                 } else {
-                    format!("Nettoyage terminé : {} récupérés.", human_size(rep.recovered_bytes))
+                    format!(
+                        "Nettoyage terminé : {} récupérés.",
+                        human_size(rep.recovered_bytes)
+                    )
                 })
                 .into(),
             );
@@ -546,7 +625,9 @@ fn toggle_item(app: &AppWindow, state: &Rc<RefCell<UiState>>, models: &Models, i
     let index = index as usize;
     {
         let mut s = state.borrow_mut();
-        let Some(artifact) = s.artifacts.get(index) else { return };
+        let Some(artifact) = s.artifacts.get(index) else {
+            return;
+        };
         if artifact.protected {
             return;
         }
@@ -555,7 +636,8 @@ fn toggle_item(app: &AppWindow, state: &Rc<RefCell<UiState>>, models: &Models, i
             s.selected.insert(path);
         }
         if let Some(mut item) = models.artifacts.row_data(index) {
-            item.selected = s.artifacts
+            item.selected = s
+                .artifacts
                 .get(index)
                 .is_some_and(|a| s.selected.contains(&a.path));
             models.artifacts.set_row_data(index, item);
@@ -638,7 +720,10 @@ fn refresh_selection(app: &AppWindow, state: &Rc<RefCell<UiState>>) {
 fn refresh_totals(app: &AppWindow, state: &Rc<RefCell<UiState>>) {
     let (count, total) = {
         let s = state.borrow();
-        (s.artifacts.len(), s.artifacts.iter().map(|a| a.size).sum::<u64>())
+        (
+            s.artifacts.len(),
+            s.artifacts.iter().map(|a| a.size).sum::<u64>(),
+        )
     };
     app.set_artifact_label(count.to_string().into());
     app.set_has_artifacts(count > 0);
@@ -656,7 +741,9 @@ fn refresh_totals(app: &AppWindow, state: &Rc<RefCell<UiState>>) {
 
 fn protect_item(app: &AppWindow, state: &Rc<RefCell<UiState>>, models: &Models, index: i32) {
     let index = index as usize;
-    let Some(item) = models.artifacts.row_data(index) else { return };
+    let Some(item) = models.artifacts.row_data(index) else {
+        return;
+    };
     let artifact_path = PathBuf::from(item.path.as_str());
     let Some(project_root) = artifact_path.parent().map(|p| p.to_path_buf()) else {
         return;
@@ -859,7 +946,12 @@ fn confirm_clean(app: &AppWindow, state: &Rc<RefCell<UiState>>, tx: &Sender<Msg>
     app.set_progress_active(true);
     app.set_progress_value(0.0);
     app.set_status_text(
-        (if dry_run { "Simulation en cours…" } else { "Nettoyage en cours…" }).into(),
+        (if dry_run {
+            "Simulation en cours…"
+        } else {
+            "Nettoyage en cours…"
+        })
+        .into(),
     );
 
     let tx = tx.clone();
@@ -921,7 +1013,9 @@ fn refresh_roots(models: &Models, roots: &[PathBuf]) {
 fn refresh_exclusions(models: &Models, exclusions: &[String]) {
     let rows: Vec<ExclusionEntry> = exclusions
         .iter()
-        .map(|pattern| ExclusionEntry { pattern: pattern.as_str().into() })
+        .map(|pattern| ExclusionEntry {
+            pattern: pattern.as_str().into(),
+        })
         .collect();
     set_model_rows(&models.exclusions, rows);
 }

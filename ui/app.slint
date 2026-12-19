@@ -5,8 +5,9 @@
 // bloquante. Les propriétés et rappels exposés ici constituent le contrat
 // avec src/app.rs.
 
-import { LineEdit, ListView, ScrollView } from "std-widgets.slint";
+import { LineEdit, ListView, Palette, ScrollView } from "std-widgets.slint";
 import { Theme, ArtifactItem, ReportItem, RootEntry, ExclusionEntry } from "common.slint";
+export { Theme, Palette }
 import {
     BrandMark, DcButton, DcToggle, DcCheckBox, SidebarItem, SummaryCard,
     ArtifactRow, ReportRow, ConfirmRow,
@@ -77,6 +78,7 @@ export component AppWindow inherits Window {
     callback add-exclusion(string);
     callback remove-exclusion(int);
     callback set-dry-run-default(bool);
+    callback set-dark-theme(bool);
     callback docker-df();
     callback docker-prune();
     callback go-clean();
@@ -102,7 +104,7 @@ export component AppWindow inherits Window {
                         spacing: 1px;
                         Text {
                             text: "dev-cleaner";
-                            color: #f9fafb;
+                            color: Theme.text;
                             font-size: 14px;
                             font-weight: 700;
                         }
@@ -159,6 +161,14 @@ export component AppWindow inherits Window {
                     font-size: 10px;
                     wrap: word-wrap;
                 }
+            }
+
+            Rectangle {
+                x: parent.width - 1px;
+                y: 0;
+                width: 1px;
+                height: parent.height;
+                background: Theme.sidebar-border;
             }
         }
 
@@ -238,7 +248,7 @@ export component AppWindow inherits Window {
                     SummaryCard {
                         title: "Sélection";
                         value: root.selected-label-short;
-                        value-color: Theme.accent-strong;
+                        value-color: Theme.accent-text;
                     }
                 }
 
@@ -497,7 +507,7 @@ export component AppWindow inherits Window {
                             }
                             Text {
                                 text: "Mode simulation : aucun fichier n'a été supprimé. Désactivez « Simulation » puis relancez pour un nettoyage réel.";
-                                color: #92400e;
+                                color: Theme.warn-text;
                                 font-size: 12px;
                                 vertical-alignment: center;
                                 wrap: word-wrap;
@@ -656,16 +666,16 @@ export component AppWindow inherits Window {
                         }
 
                         if root.docker-output != "" : Rectangle {
-                            background: #111827;
+                            background: Theme.terminal-bg;
                             border-radius: 6px;
                             border-width: 1px;
-                            border-color: #1f2937;
+                            border-color: Theme.terminal-border;
                             clip: true;
                             VerticalLayout {
                                 padding: 12px;
                                 Text {
                                     text: root.docker-output;
-                                    color: #d1d5db;
+                                    color: Theme.terminal-text;
                                     font-size: 10px;
                                     font-family: "DejaVu Sans Mono";
                                     wrap: word-wrap;
@@ -724,16 +734,16 @@ export component AppWindow inherits Window {
                         }
 
                         if root.go-output != "" : Rectangle {
-                            background: #111827;
+                            background: Theme.terminal-bg;
                             border-radius: 6px;
                             border-width: 1px;
-                            border-color: #1f2937;
+                            border-color: Theme.terminal-border;
                             clip: true;
                             VerticalLayout {
                                 padding: 12px;
                                 Text {
                                     text: root.go-output;
-                                    color: #d1d5db;
+                                    color: Theme.terminal-text;
                                     font-size: 10px;
                                     font-family: "DejaVu Sans Mono";
                                     wrap: word-wrap;
@@ -968,6 +978,58 @@ export component AppWindow inherits Window {
                                     horizontal-stretch: 1;
                                     spacing: 2px;
                                     Text {
+                                        text: "Thème";
+                                        font-size: 13px;
+                                        color: Theme.text;
+                                    }
+                                    Text {
+                                        text: "Choisissez l'apparence claire ou sombre de l'interface.";
+                                        color: Theme.muted;
+                                        font-size: 12px;
+                                        wrap: word-wrap;
+                                    }
+                                }
+                                VerticalLayout {
+                                    alignment: center;
+                                    HorizontalLayout {
+                                        spacing: 6px;
+                                        DcButton {
+                                            text: "Clair";
+                                            small: true;
+                                            width: 64px;
+                                            primary: !Theme.dark;
+                                            clicked => {
+                                                if Theme.dark {
+                                                    root.set-dark-theme(false);
+                                                }
+                                            }
+                                        }
+                                        DcButton {
+                                            text: "Sombre";
+                                            small: true;
+                                            width: 64px;
+                                            primary: Theme.dark;
+                                            clicked => {
+                                                if !Theme.dark {
+                                                    root.set-dark-theme(true);
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Rectangle {
+                                height: 1px;
+                                background: Theme.divider;
+                            }
+
+                            HorizontalLayout {
+                                spacing: 10px;
+                                VerticalLayout {
+                                    horizontal-stretch: 1;
+                                    spacing: 2px;
+                                    Text {
                                         text: "Mode simulation par défaut (dry-run)";
                                         font-size: 13px;
                                         color: Theme.text;
@@ -1006,7 +1068,7 @@ export component AppWindow inherits Window {
             // ------------------------------------------------------
             Rectangle {
                 height: 42px;
-                background: #ffffff;
+                background: Theme.card;
 
                 Rectangle {
                     x: 0;
@@ -1034,7 +1096,7 @@ export component AppWindow inherits Window {
                         width: 120px;
                         height: 6px;
                         border-radius: 3px;
-                        background: #e2e8f0;
+                        background: Theme.border;
                         clip: true;
                         Rectangle {
                             x: root.progress-value * (parent.width - self.width);
@@ -1051,7 +1113,7 @@ export component AppWindow inherits Window {
 
     // ===================== Boîte de confirmation =====================
     if root.confirm-visible : Rectangle {
-        background: #0f172a66;
+        background: Theme.overlay;
         width: root.width;
         height: root.height;
 

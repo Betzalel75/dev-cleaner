@@ -8,6 +8,7 @@
 
 use slint::platform::software_renderer::{MinimalSoftwareWindow, RepaintBufferType};
 use slint::platform::{Platform, WindowAdapter};
+use slint::private_unstable_api::re_exports::ColorScheme;
 use slint::{ModelRc, VecModel};
 use std::rc::Rc;
 
@@ -55,14 +56,19 @@ fn artifact(
 }
 
 fn main() {
-    let out_dir = std::env::args().nth(1).unwrap_or_else(|| "screenshots".into());
+    let out_dir = std::env::args()
+        .nth(1)
+        .unwrap_or_else(|| "screenshots".into());
     std::fs::create_dir_all(&out_dir).expect("création du dossier de sortie");
 
     let window = MinimalSoftwareWindow::new(RepaintBufferType::NewBuffer);
-    slint::platform::set_platform(Box::new(HeadlessPlatform { window: window.clone() }))
-        .expect("installation de la plateforme headless");
+    slint::platform::set_platform(Box::new(HeadlessPlatform {
+        window: window.clone(),
+    }))
+    .expect("installation de la plateforme headless");
 
     let app = AppWindow::new().expect("création de la fenêtre");
+    app.global::<Palette>().set_color_scheme(ColorScheme::Light);
     window.set_size(slint::PhysicalSize::new(1020, 680));
 
     // ------------------------------------------------------------------
@@ -79,25 +85,126 @@ fn main() {
     app.set_status_text("Analyse terminée : 8 artefacts, 4,2 Gio au total.".into());
 
     let artifacts = vec![
-        artifact("/home/dev/Projects/api-gateway/target", "api-gateway", "Rust / Maven", "cargo", "target", "1,8 Gio", true, false, "RS", color(234, 88, 14)),
-        artifact("/home/dev/Projects/web-app/node_modules", "web-app", "Node.js", "pnpm", "node_modules", "980,0 Mio", true, false, "JS", color(22, 163, 74)),
-        artifact("/home/dev/Projects/web-app/.next", "web-app", "Next.js", "pnpm", ".next", "420,0 Mio", false, false, "NW", color(30, 41, 59)),
-        artifact("/home/dev/Projects/dash/.svelte-kit", "dash", "SvelteKit", "npm", ".svelte-kit", "310,0 Mio", false, false, "SV", color(230, 41, 30)),
-        artifact("/home/dev/Work/client-prod/node_modules", "client-prod", "Node.js", "yarn", "node_modules", "260,0 Mio", false, true, "JS", color(22, 163, 74)),
-        artifact("/home/dev/Projects/ml-pipeline/__pycache__", "ml-pipeline", "Python (bytecode)", "pip", "__pycache__", "48,0 Mio", false, false, "PY", color(37, 99, 235)),
-        artifact("/home/dev/Projects/legacy-jvm/build", "legacy-jvm", "Build (Gradle/CMake)", "gradle", "build", "120,0 Mio", true, false, "BL", color(124, 58, 237)),
-        artifact("/home/dev/Projects/robot/cmake-build-debug", "robot", "CMake", "cmake", "cmake-build-debug", "96,0 Mio", false, false, "CM", color(71, 85, 105)),
+        artifact(
+            "/home/dev/Projects/api-gateway/target",
+            "api-gateway",
+            "Rust / Maven",
+            "cargo",
+            "target",
+            "1,8 Gio",
+            true,
+            false,
+            "RS",
+            color(234, 88, 14),
+        ),
+        artifact(
+            "/home/dev/Projects/web-app/node_modules",
+            "web-app",
+            "Node.js",
+            "pnpm",
+            "node_modules",
+            "980,0 Mio",
+            true,
+            false,
+            "JS",
+            color(22, 163, 74),
+        ),
+        artifact(
+            "/home/dev/Projects/web-app/.next",
+            "web-app",
+            "Next.js",
+            "pnpm",
+            ".next",
+            "420,0 Mio",
+            false,
+            false,
+            "NW",
+            color(30, 41, 59),
+        ),
+        artifact(
+            "/home/dev/Projects/dash/.svelte-kit",
+            "dash",
+            "SvelteKit",
+            "npm",
+            ".svelte-kit",
+            "310,0 Mio",
+            false,
+            false,
+            "SV",
+            color(230, 41, 30),
+        ),
+        artifact(
+            "/home/dev/Work/client-prod/node_modules",
+            "client-prod",
+            "Node.js",
+            "yarn",
+            "node_modules",
+            "260,0 Mio",
+            false,
+            true,
+            "JS",
+            color(22, 163, 74),
+        ),
+        artifact(
+            "/home/dev/Projects/ml-pipeline/__pycache__",
+            "ml-pipeline",
+            "Python (bytecode)",
+            "pip",
+            "__pycache__",
+            "48,0 Mio",
+            false,
+            false,
+            "PY",
+            color(37, 99, 235),
+        ),
+        artifact(
+            "/home/dev/Projects/legacy-jvm/build",
+            "legacy-jvm",
+            "Build (Gradle/CMake)",
+            "gradle",
+            "build",
+            "120,0 Mio",
+            true,
+            false,
+            "BL",
+            color(124, 58, 237),
+        ),
+        artifact(
+            "/home/dev/Projects/robot/cmake-build-debug",
+            "robot",
+            "CMake",
+            "cmake",
+            "cmake-build-debug",
+            "96,0 Mio",
+            false,
+            false,
+            "CM",
+            color(71, 85, 105),
+        ),
     ];
     app.set_artifacts(ModelRc::new(VecModel::from(artifacts)));
 
     app.set_roots(ModelRc::new(VecModel::from(vec![
-        RootEntry { path: "/home/dev/Projects".into(), valid: true },
-        RootEntry { path: "/home/dev/Work".into(), valid: true },
-        RootEntry { path: "/mnt/ancien".into(), valid: false },
+        RootEntry {
+            path: "/home/dev/Projects".into(),
+            valid: true,
+        },
+        RootEntry {
+            path: "/home/dev/Work".into(),
+            valid: true,
+        },
+        RootEntry {
+            path: "/mnt/ancien".into(),
+            valid: false,
+        },
     ])));
     app.set_exclusions(ModelRc::new(VecModel::from(vec![
-        ExclusionEntry { pattern: "/home/dev/Work/client-prod".into() },
-        ExclusionEntry { pattern: "*-infra".into() },
+        ExclusionEntry {
+            pattern: "/home/dev/Work/client-prod".into(),
+        },
+        ExclusionEntry {
+            pattern: "*-infra".into(),
+        },
     ])));
 
     app.show().expect("affichage de la fenêtre");
@@ -112,9 +219,33 @@ fn main() {
     // Boîte de confirmation
     // ------------------------------------------------------------------
     let confirm = vec![
-        ReportItem { path: "/home/dev/Projects/api-gateway/target".into(), project: "api-gateway".into(), ecosystem: "Rust / Maven".into(), toolchain: "cargo".into(), size_text: "1,8 Gio".into(), status: 0, message: String::new().into() },
-        ReportItem { path: "/home/dev/Projects/web-app/node_modules".into(), project: "web-app".into(), ecosystem: "Node.js".into(), toolchain: "pnpm".into(), size_text: "980,0 Mio".into(), status: 0, message: String::new().into() },
-        ReportItem { path: "/home/dev/Projects/legacy-jvm/build".into(), project: "legacy-jvm".into(), ecosystem: "Build (Gradle/CMake)".into(), toolchain: "gradle".into(), size_text: "120,0 Mio".into(), status: 0, message: String::new().into() },
+        ReportItem {
+            path: "/home/dev/Projects/api-gateway/target".into(),
+            project: "api-gateway".into(),
+            ecosystem: "Rust / Maven".into(),
+            toolchain: "cargo".into(),
+            size_text: "1,8 Gio".into(),
+            status: 0,
+            message: String::new().into(),
+        },
+        ReportItem {
+            path: "/home/dev/Projects/web-app/node_modules".into(),
+            project: "web-app".into(),
+            ecosystem: "Node.js".into(),
+            toolchain: "pnpm".into(),
+            size_text: "980,0 Mio".into(),
+            status: 0,
+            message: String::new().into(),
+        },
+        ReportItem {
+            path: "/home/dev/Projects/legacy-jvm/build".into(),
+            project: "legacy-jvm".into(),
+            ecosystem: "Build (Gradle/CMake)".into(),
+            toolchain: "gradle".into(),
+            size_text: "120,0 Mio".into(),
+            status: 0,
+            message: String::new().into(),
+        },
     ];
     app.set_confirm_items(ModelRc::new(VecModel::from(confirm)));
     app.set_confirm_summary("3 élément(s) · 2,8 Gio".into());
@@ -133,10 +264,42 @@ fn main() {
     app.set_report_counts_text("2 · 0 · 1".into());
     app.set_report_dry_run(false);
     let report = vec![
-        ReportItem { path: "/home/dev/Projects/api-gateway/target".into(), project: "api-gateway".into(), ecosystem: "Rust / Maven".into(), toolchain: "cargo".into(), size_text: "1,8 Gio".into(), status: 0, message: String::new().into() },
-        ReportItem { path: "/home/dev/Projects/web-app/node_modules".into(), project: "web-app".into(), ecosystem: "Node.js".into(), toolchain: "pnpm".into(), size_text: "980,0 Mio".into(), status: 0, message: String::new().into() },
-        ReportItem { path: "/home/dev/Projects/dash/.svelte-kit".into(), project: "dash".into(), ecosystem: "SvelteKit".into(), toolchain: "npm".into(), size_text: "310,0 Mio".into(), status: 2, message: "Permission refusée (lire la section « Tests » du README)".into() },
-        ReportItem { path: "/home/dev/Projects/ml-pipeline/__pycache__".into(), project: "ml-pipeline".into(), ecosystem: "Python (bytecode)".into(), toolchain: "pip".into(), size_text: "48,0 Mio".into(), status: 1, message: String::new().into() },
+        ReportItem {
+            path: "/home/dev/Projects/api-gateway/target".into(),
+            project: "api-gateway".into(),
+            ecosystem: "Rust / Maven".into(),
+            toolchain: "cargo".into(),
+            size_text: "1,8 Gio".into(),
+            status: 0,
+            message: String::new().into(),
+        },
+        ReportItem {
+            path: "/home/dev/Projects/web-app/node_modules".into(),
+            project: "web-app".into(),
+            ecosystem: "Node.js".into(),
+            toolchain: "pnpm".into(),
+            size_text: "980,0 Mio".into(),
+            status: 0,
+            message: String::new().into(),
+        },
+        ReportItem {
+            path: "/home/dev/Projects/dash/.svelte-kit".into(),
+            project: "dash".into(),
+            ecosystem: "SvelteKit".into(),
+            toolchain: "npm".into(),
+            size_text: "310,0 Mio".into(),
+            status: 2,
+            message: "Permission refusée (lire la section « Tests » du README)".into(),
+        },
+        ReportItem {
+            path: "/home/dev/Projects/ml-pipeline/__pycache__".into(),
+            project: "ml-pipeline".into(),
+            ecosystem: "Python (bytecode)".into(),
+            toolchain: "pip".into(),
+            size_text: "48,0 Mio".into(),
+            status: 1,
+            message: String::new().into(),
+        },
     ];
     app.set_report_items(ModelRc::new(VecModel::from(report)));
     snapshot(&app, &format!("{out_dir}/03-rapport.png"));
@@ -171,7 +334,26 @@ fn main() {
     app.set_settings_notice("Racine ajoutée : /home/dev/Work".into());
     snapshot(&app, &format!("{out_dir}/06-parametres.png"));
 
+    // ------------------------------------------------------------------
+    // Thème sombre
+    // ------------------------------------------------------------------
+    app.set_settings_notice("".into());
+    app.global::<Theme>().set_dark(true);
+    app.global::<Palette>().set_color_scheme(ColorScheme::Dark);
+    app.set_view(0);
+    settle();
+    snapshot(&app, &format!("{out_dir}/07-analyse-sombre.png"));
+    app.set_view(3);
+    settle();
+    snapshot(&app, &format!("{out_dir}/08-parametres-sombre.png"));
+
     println!("Captures écrites dans {out_dir}/");
+}
+
+/// Laisse les animations de thème se terminer avant une capture.
+fn settle() {
+    std::thread::sleep(std::time::Duration::from_millis(150));
+    slint::platform::update_timers_and_animations();
 }
 
 /// Rend la fenêtre avec le moteur logiciel et écrit un PNG.

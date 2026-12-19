@@ -117,7 +117,7 @@ export component DcToggle inherits Rectangle {
     width: 36px;
     height: 20px;
     border-radius: 10px;
-    background: root.checked ? Theme.accent : #cbd5e1;
+    background: root.checked ? Theme.accent : Theme.border-strong;
     animate background { duration: 120ms; }
 
     Rectangle {
@@ -197,11 +197,11 @@ export component SidebarItem inherits Rectangle {
         spacing: 10px;
         NavIcon {
             icon-kind: root.icon-kind;
-            tint: root.active ? #93c5fd : Theme.sidebar-muted;
+            tint: root.active ? Theme.accent-text : Theme.sidebar-muted;
         }
         Text {
             text: root.label;
-            color: root.active ? #f9fafb : Theme.sidebar-text;
+            color: root.active ? Theme.text : Theme.sidebar-text;
             font-size: 13px;
             font-weight: root.active ? 600 : 500;
             vertical-alignment: center;

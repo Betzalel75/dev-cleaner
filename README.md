@@ -85,6 +85,7 @@ bilan honnête.
   le projet et tout ce qu'il contient) ou motif de nom (ex. `*-prod`,
   `node_modules`).
 - **Simulation par défaut** au démarrage.
+- **Thème** clair ou sombre, mémorisé entre les sessions.
 - Bouton **Protéger / Déprotéger** directement sur chaque ligne d'artefact.
 
 ## Fichiers de configuration
@@ -98,7 +99,7 @@ telle quelle.
 | --- | --- |
 | `paths.conf` | répertoires racines analysés |
 | `exclusions.conf` | motifs de projets protégés |
-| `settings.conf` | préférences (`dry-run = true`) |
+| `settings.conf` | préférences (`dry-run = true`, `theme = light`) |
 
 ## Couverture du cahier des charges
 

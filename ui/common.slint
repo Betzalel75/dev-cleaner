@@ -1,34 +1,43 @@
 // Palette et types partagés entre les fichiers d'interface.
 
 export global Theme {
+    in-out property <bool> dark: false;
+
     out property <color> accent: #2563eb;
     out property <color> accent-strong: #1d4ed8;
-    out property <color> accent-soft: #eff6ff;
-    out property <color> bg: #f6f7f9;
-    out property <color> card: #ffffff;
-    out property <color> border: #e5e7eb;
-    out property <color> border-strong: #d1d5db;
-    out property <color> divider: #eef0f3;
-    out property <color> hover: #f3f4f6;
-    out property <color> text: #111827;
-    out property <color> muted: #4b5563;
-    out property <color> faint: #6b7280;
-    out property <color> sidebar: #111827;
-    out property <color> sidebar-hi: #1f2937;
-    out property <color> sidebar-hover: #1a2332;
-    out property <color> sidebar-text: #d1d5db;
-    out property <color> sidebar-muted: #9ca3af;
-    out property <color> danger: #dc2626;
-    out property <color> danger-strong: #b91c1c;
-    out property <color> danger-soft: #fef2f2;
-    out property <color> danger-soft-hover: #fee2e2;
-    out property <color> danger-border: #fecaca;
-    out property <color> warn: #b45309;
-    out property <color> warn-soft: #fffbeb;
-    out property <color> ok: #15803d;
-    out property <color> ok-soft: #f0fdf4;
-    out property <color> info-soft: #eff6ff;
-    out property <color> info: #1d4ed8;
+    out property <color> accent-soft: dark ? #1b2a42 : #eff6ff;
+    out property <color> accent-text: dark ? #93c5fd : #1d4ed8;
+    out property <color> bg: dark ? #121212 : #f7f7f5;
+    out property <color> card: dark ? #1b1b1b : #ffffff;
+    out property <color> border: dark ? #2e2e2e : #e6e5e0;
+    out property <color> border-strong: dark ? #434343 : #d2d0c9;
+    out property <color> divider: dark ? #242424 : #efeeea;
+    out property <color> hover: dark ? #252525 : #f1f0ec;
+    out property <color> text: dark ? #f0efec : #1c1b18;
+    out property <color> muted: dark ? #b0aea8 : #57554f;
+    out property <color> faint: dark ? #8c8a84 : #73706a;
+    out property <color> sidebar: dark ? #191919 : #f0efec;
+    out property <color> sidebar-hi: dark ? #2a2a2a : #e3e1dc;
+    out property <color> sidebar-hover: dark ? #222222 : #e9e7e2;
+    out property <color> sidebar-text: dark ? #cfcdc7 : #4b4a46;
+    out property <color> sidebar-muted: dark ? #8f8d87 : #6f6c66;
+    out property <color> sidebar-border: dark ? #2e2e2e : #dedcd6;
+    out property <color> danger: dark ? #f87171 : #dc2626;
+    out property <color> danger-strong: dark ? #ef4444 : #b91c1c;
+    out property <color> danger-soft: dark ? #2a1b1b : #fef2f2;
+    out property <color> danger-soft-hover: dark ? #3d2222 : #fee2e2;
+    out property <color> danger-border: dark ? #5c3030 : #fecaca;
+    out property <color> warn: dark ? #fbbf24 : #b45309;
+    out property <color> warn-soft: dark ? #2b2415 : #fffbeb;
+    out property <color> warn-text: dark ? #fcd34d : #92400e;
+    out property <color> ok: dark ? #4ade80 : #15803d;
+    out property <color> ok-soft: dark ? #17291c : #f0fdf4;
+    out property <color> info-soft: dark ? #1a2740 : #eff6ff;
+    out property <color> info: dark ? #93c5fd : #1d4ed8;
+    out property <color> terminal-bg: #141414;
+    out property <color> terminal-border: #2e2e2e;
+    out property <color> terminal-text: #e5e5e5;
+    out property <color> overlay: dark ? #000000aa : #00000066;
 }
 
 // Un artefact détecté, affiché dans la liste de l'analyse.

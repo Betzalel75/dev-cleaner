@@ -1,0 +1,23 @@
+{
+  "0": "app.rs",
+  "1": "clean.rs",
+  "2": "scan.rs",
+  "3": "dev-cleaner",
+  "5": "screenshot.rs",
+  "6": "rules.rs",
+  "7": "tools.rs",
+  "8": "sizefmt.rs",
+  "9": "build.rs",
+  "10": "main.rs",
+  "11": ".claude/CLAUDE.md",
+  "12": "CLAUDE.md",
+  "13": "Vue Analyse",
+  "14": "Vue Confirmation",
+  "15": "Vue Rapport",
+  "16": "Vue Rapport Simulation",
+  "17": "Vue Outils",
+  "18": "Vue Paramètres",
+  "19": "dev-cleaner",
+  "20": "README.md",
+  "21": "lib.rs"
+}
