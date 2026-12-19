@@ -988,7 +988,6 @@ fn enter_tools_view(app: &AppWindow, tx: &Sender<Msg>) {
 // ===========================================================================
 
 /// Remplace toutes les lignes d'un modèle en conservant l'instance
-/// (les liaisons de l'interface restent valides).
 fn set_model_rows<T: Clone + 'static>(model: &Rc<VecModel<T>>, rows: Vec<T>) {
     while model.row_count() > 0 {
         let last = model.row_count() - 1;
