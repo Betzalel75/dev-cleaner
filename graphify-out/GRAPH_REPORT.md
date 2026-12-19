@@ -1,17 +1,17 @@
 # Graph Report - dev-cleaner  (2026-12-19)
 
 ## Corpus Check
-- 24 files · ~25,834 words
+- 24 files · ~25,830 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .slint 3, (none) 2, .desktop 1)
 
 ## Summary
-- 347 nodes · 637 edges · 25 communities (12 shown, 13 thin omitted)
+- 348 nodes · 638 edges · 26 communities (13 shown, 13 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 15 edges (avg confidence: 0.64)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `166cdc82`
+- Built from commit: `0b7acdf9`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -21,6 +21,7 @@
 - scan.rs
 - with
 - screenshot.rs
+- rules.rs
 - tools.rs
 - package.json
 - io.github.betzalel75.DevCleaner.yml
@@ -39,8 +40,8 @@
 ## God Nodes (most connected - your core abstractions)
 1. `run()` - 21 edges
 2. `Models` - 20 edges
-3. `UiState` - 18 edges
-4. `with` - 17 edges
+3. `with` - 18 edges
+4. `UiState` - 18 edges
 5. `Msg` - 17 edges
 6. `scan_roots()` - 13 edges
 7. `handle_msg()` - 12 edges
@@ -63,15 +64,15 @@
 ## Import Cycles
 - None detected.
 
-## Communities (25 total, 13 thin omitted)
+## Communities (26 total, 13 thin omitted)
 
 ### Community 0 - "app.rs"
 Cohesion: 0.11
 Nodes (37): add_exclusion(), add_root(), artifact_item(), confirm_clean(), confirm_item(), enter_tools_view(), handle_msg(), invert_selection() (+29 more)
 
 ### Community 1 - "clean.rs"
-Cohesion: 0.08
-Nodes (28): artifact(), clean_items(), CleanResult, dry_run_ne_touche_rien(), echec_sur_chemin_manquant(), Outcome, Deleted, Failed (+20 more)
+Cohesion: 0.15
+Nodes (22): artifact(), clean_items(), CleanResult, dry_run_ne_touche_rien(), echec_sur_chemin_manquant(), Outcome, Deleted, Failed (+14 more)
 
 ### Community 2 - "scan.rs"
 Cohesion: 0.09
@@ -79,11 +80,15 @@ Nodes (30): ajout_et_doublons(), aller_retour_complet(), compatibilite_paths_con
 
 ### Community 4 - "with"
 Cohesion: 0.05
-Nodes (58): env, needs, runs-on, steps, if, needs, runs-on, steps (+50 more)
+Nodes (59): env, needs, runs-on, steps, if, needs, runs-on, steps (+51 more)
 
 ### Community 5 - "screenshot.rs"
 Cohesion: 0.15
 Nodes (6): artifact(), color(), HeadlessPlatform, main(), settle(), snapshot()
+
+### Community 6 - "rules.rs"
+Cohesion: 0.14
+Nodes (6): badge_associe_au_type(), badge_for(), MAX_DEPTH, Rule, RULES, SKIP_DIRS
 
 ### Community 7 - "tools.rs"
 Cohesion: 0.28
@@ -115,7 +120,7 @@ Nodes (4): [2.0.1](https://github.com/Betzalel75/dev-cleaner/compare/v2.0.0...v2
 
 ## Knowledge Gaps
 - **13 isolated node(s):** `dev-cleaner`, `ScanProgress`, `ScanDone`, `CleanProgress`, `CleanDone` (+8 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 126 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 127 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **13 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
@@ -128,10 +133,10 @@ _Questions this graph is uniquely positioned to answer:_
 - **What connects `dev-cleaner`, `ScanProgress`, `ScanDone` to the rest of the system?**
   _13 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `app.rs` be split into smaller, more focused modules?**
-  _Cohesion score 0.11178451178451178 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11250873515024458 - nodes in this community are weakly interconnected._
 - **Why does `Msg` connect `app.rs` to `clean.rs`, `tools.rs`?**
   _High betweenness centrality (0.025) - this node is a cross-community bridge._
-- **Should `clean.rs` be split into smaller, more focused modules?**
-  _Cohesion score 0.08416389811738649 - nodes in this community are weakly interconnected._
+- **Should `scan.rs` be split into smaller, more focused modules?**
+  _Cohesion score 0.08599033816425121 - nodes in this community are weakly interconnected._
 - **Why does `jobs` connect `with` to `release.yml`?**
   _High betweenness centrality (0.020) - this node is a cross-community bridge._

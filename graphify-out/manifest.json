@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "src/app.rs": {
-    "mtime": 1797720520.2739086,
-    "seen": 1797720528.908603,
-    "ast_hash": "5d904d44d706660fcdf9dd713eaf0361",
+    "mtime": 1797721608.0553286,
+    "seen": 1797723000.7633183,
+    "ast_hash": "2f9cd3fc83d3c6b80d3b6846413899f0",
     "semantic_hash": ""
   },
   "src/clean.rs": {
@@ -84,8 +84,8 @@
     "semantic_hash": "db618e13fa4d5ae7fe94c4679061507b"
   },
   "tests/safety.rs": {
-    "mtime": 1797707925.3958983,
-    "seen": 1797708199.2128897,
+    "mtime": 1797720914.5178688,
+    "seen": 1797723000.7633348,
     "ast_hash": "74831cdf610b0c09b28025fdf75f1862",
     "semantic_hash": "74831cdf610b0c09b28025fdf75f1862"
   },
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/release.yml": {
-    "mtime": 1797719138.2826848,
-    "seen": 1797719169.129945,
-    "ast_hash": "29325147e84efca86839bc67e086a0a6",
+    "mtime": 1797722993.6451166,
+    "seen": 1797723000.7632816,
+    "ast_hash": "013583e34669601ab41aa4e4aad23fd5",
     "semantic_hash": ""
   },
   ".releaserc.json": {
@@ -195,12 +195,6 @@
     "mtime": 1797717095.5420492,
     "seen": 1797719169.130017,
     "ast_hash": "e2a1532a1e5ef97593f01032a8a57332",
-    "semantic_hash": ""
-  },
-  "Capture d'\u00e9cran_20261219_211257.png": {
-    "mtime": 1797714928.0093024,
-    "seen": 1797716525.1157758,
-    "ast_hash": "fe58fcd4ebf3c7d198c451bf706ad447",
     "semantic_hash": ""
   },
   "packaging/linux/icons/hicolor/128x128/apps/io.github.betzalel75.DevCleaner.png": {
@@ -255,6 +249,12 @@
     "mtime": 1797718858.4668005,
     "seen": 1797719169.1299696,
     "ast_hash": "6b3edf89b7bf025c6e72df7d29a8da23",
+    "semantic_hash": ""
+  },
+  "Capture d'\u00e9cran_20261219_231310.png": {
+    "mtime": 1797722948.7295656,
+    "seen": 1797723000.7633417,
+    "ast_hash": "cb766dcdb9ceca6feae346075424d1a7",
     "semantic_hash": ""
   },
   "package-lock.json": {

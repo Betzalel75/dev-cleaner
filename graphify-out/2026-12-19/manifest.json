@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "src/app.rs": {
-    "mtime": 1797710535.9301572,
-    "seen": 1797710590.4184315,
-    "ast_hash": "cce0fe3643eb3f1815652b7cafbd51c9",
+    "mtime": 1797720520.2739086,
+    "seen": 1797720528.908603,
+    "ast_hash": "5d904d44d706660fcdf9dd713eaf0361",
     "semantic_hash": ""
   },
   "src/clean.rs": {
@@ -255,12 +255,6 @@
     "mtime": 1797718858.4668005,
     "seen": 1797719169.1299696,
     "ast_hash": "6b3edf89b7bf025c6e72df7d29a8da23",
-    "semantic_hash": ""
-  },
-  "log": {
-    "mtime": 1797718117.9230223,
-    "seen": 1797719169.1299813,
-    "ast_hash": "39befe70065ca8fd423e19806244cd30",
     "semantic_hash": ""
   },
   "package-lock.json": {
