@@ -162,9 +162,9 @@
     "semantic_hash": ""
   },
   ".releaserc.json": {
-    "mtime": 1797712063.9975724,
-    "seen": 1797716525.1157458,
-    "ast_hash": "a8aa6e13e7726b0604c6b5678a21adfc",
+    "mtime": 1797717056.208,
+    "seen": 1797717059.516006,
+    "ast_hash": "475128983b4c00e360218529bdefc0f3",
     "semantic_hash": ""
   },
   "package.json": {
