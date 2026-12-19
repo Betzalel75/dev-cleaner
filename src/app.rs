@@ -990,9 +990,9 @@ fn enter_tools_view(app: &AppWindow, tx: &Sender<Msg>) {
 /// Remplace toutes les lignes d'un modèle en conservant l'instance
 /// (les liaisons de l'interface restent valides).
 fn set_model_rows<T: Clone + 'static>(model: &Rc<VecModel<T>>, rows: Vec<T>) {
-    let len = model.row_count();
-    for _ in 0..len {
-        model.remove(len - 1);
+    while model.row_count() > 0 {
+        let last = model.row_count() - 1;
+        model.remove(last);
     }
     for row in rows {
         model.push(row);
@@ -1063,5 +1063,22 @@ fn report_item(result: &clean::CleanResult) -> ReportItem {
         size_text: human_size(result.size).into(),
         status,
         message: message.into(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn set_model_rows_remplace_plusieurs_lignes() {
+        let model = Rc::new(VecModel::default());
+        set_model_rows(&model, vec![1, 2]);
+        set_model_rows(&model, vec![3, 4, 5]);
+        assert_eq!(model.row_count(), 3);
+        assert_eq!(model.row_data(0), Some(3));
+        assert_eq!(model.row_data(2), Some(5));
+        set_model_rows(&model, Vec::<i32>::new());
+        assert_eq!(model.row_count(), 0);
     }
 }

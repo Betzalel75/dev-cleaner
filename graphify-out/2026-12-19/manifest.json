@@ -1,8 +1,8 @@
 {
   "Cargo.toml": {
-    "mtime": 1797715369.4303007,
-    "seen": 1797716525.115749,
-    "ast_hash": "4881838453e07f8fbe0af046208097f3",
+    "mtime": 1797717563.0718658,
+    "seen": 1797719169.1299605,
+    "ast_hash": "7f3ca9f37e6cf81d78f5d03d03f3c5f8",
     "semantic_hash": ""
   },
   "build.rs": {
@@ -156,33 +156,33 @@
     "semantic_hash": ""
   },
   ".github/workflows/release.yml": {
-    "mtime": 1797716512.5578637,
-    "seen": 1797716525.1157403,
-    "ast_hash": "f269471e29cd0cc87c7293d895e1ea51",
+    "mtime": 1797719138.2826848,
+    "seen": 1797719169.129945,
+    "ast_hash": "29325147e84efca86839bc67e086a0a6",
     "semantic_hash": ""
   },
   ".releaserc.json": {
-    "mtime": 1797717056.208,
-    "seen": 1797717059.516006,
+    "mtime": 1797717095.6201334,
+    "seen": 1797719169.1299553,
     "ast_hash": "475128983b4c00e360218529bdefc0f3",
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1797715369.4303007,
-    "seen": 1797716525.1157572,
-    "ast_hash": "b1f195ba5a35fa4ae0381f46416443f8",
+    "mtime": 1797717095.555593,
+    "seen": 1797719169.129984,
+    "ast_hash": "12e0f9a45ad1300b752b46022383cd36",
     "semantic_hash": ""
   },
   "packaging/build.sh": {
-    "mtime": 1797716860.7754407,
-    "seen": 1797716871.317466,
-    "ast_hash": "f89f2ef680a8f346d54e9a036c9dbe73",
+    "mtime": 1797718992.738331,
+    "seen": 1797719169.1299865,
+    "ast_hash": "1eb3a225ae0035d10a145c31b46e7365",
     "semantic_hash": ""
   },
   "packaging/flatpak/io.github.betzalel75.DevCleaner.yml": {
-    "mtime": 1797714239.2044818,
-    "seen": 1797716525.1157594,
-    "ast_hash": "b0a03f54bf75e8f325fbe38957f575d9",
+    "mtime": 1797718986.8902047,
+    "seen": 1797719169.129989,
+    "ast_hash": "c74cb8302fa02a2644bcea8e2eec9ce7",
     "semantic_hash": ""
   },
   "scripts/update-version.mjs": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1797715369.424601,
-    "seen": 1797716525.1157732,
-    "ast_hash": "1dbbac5722baf141b3d273eabfdd23f9",
+    "mtime": 1797717095.5420492,
+    "seen": 1797719169.130017,
+    "ast_hash": "e2a1532a1e5ef97593f01032a8a57332",
     "semantic_hash": ""
   },
   "Capture d'\u00e9cran_20261219_211257.png": {
@@ -251,10 +251,22 @@
     "ast_hash": "7d975447cddb016752a9c6c65288675c",
     "semantic_hash": ""
   },
+  "cargo-sources.json": {
+    "mtime": 1797718858.4668005,
+    "seen": 1797719169.1299696,
+    "ast_hash": "6b3edf89b7bf025c6e72df7d29a8da23",
+    "semantic_hash": ""
+  },
+  "log": {
+    "mtime": 1797718117.9230223,
+    "seen": 1797719169.1299813,
+    "ast_hash": "39befe70065ca8fd423e19806244cd30",
+    "semantic_hash": ""
+  },
   "package-lock.json": {
-    "mtime": 1797715369.4303007,
-    "seen": 1797716525.1157937,
-    "ast_hash": "db0912eae0e108437224874eaefc6a16",
+    "mtime": 1797717095.551593,
+    "seen": 1797719169.130059,
+    "ast_hash": "14287f72cb3b845384206298c1ac5d84",
     "semantic_hash": ""
   }
 }
