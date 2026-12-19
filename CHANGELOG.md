@@ -1,3 +1,9 @@
+## [2.1.0](https://github.com/Betzalel75/dev-cleaner/compare/v2.0.1...v2.1.0) (2026-12-19)
+
+### Features
+
+* **license:** add GPL v3 badge and update Slint licensing info ([2a535f6](https://github.com/Betzalel75/dev-cleaner/commit/2a535f683b33f5e2bc975391a9cb15451c304f72))
+
 ## [2.0.1](https://github.com/Betzalel75/dev-cleaner/compare/v2.0.0...v2.0.1) (2026-12-19)
 
 ### Bug Fixes
