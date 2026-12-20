@@ -6,7 +6,7 @@
 //! de compilation et de tests, jamais ses sources ni ses modules.
 
 use crate::scan;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 /// Résultat d'une commande externe.
@@ -17,8 +17,37 @@ pub struct ToolResult {
     pub output: String,
 }
 
+/// Dans le bac à sable Flatpak, les outils de l'hôte (docker, go) ne sont ni
+/// installés dans le runtime ni dans le PATH : on passe par `flatpak-spawn
+/// --host` (autorisé par `--talk-name=org.freedesktop.Flatpak`).
+fn in_flatpak() -> bool {
+    Path::new("/.flatpak-info").exists()
+}
+
+/// Prépare une commande, exécutée sur l'hôte si l'application tourne en Flatpak.
+fn command(program: &str, args: &[&str]) -> Command {
+    if in_flatpak() {
+        let mut cmd = Command::new("flatpak-spawn");
+        cmd.arg("--host").arg(program).args(args);
+        cmd
+    } else {
+        let mut cmd = Command::new(program);
+        cmd.args(args);
+        cmd
+    }
+}
+
 /// Indique si une commande est trouvable et exécutable dans le PATH.
 pub fn have_command(name: &str) -> bool {
+    if in_flatpak() {
+        return command(
+            "sh",
+            &["-c", "command -v \"$1\" >/dev/null 2>&1", "sh", name],
+        )
+        .status()
+        .map(|status| status.success())
+        .unwrap_or(false);
+    }
     let Some(path_var) = std::env::var_os("PATH") else {
         return false;
     };
@@ -47,7 +76,7 @@ fn is_executable(path: &std::path::Path) -> bool {
 
 /// Exécute une commande et capture sa sortie.
 fn run(program: &str, args: &[&str]) -> ToolResult {
-    match Command::new(program).args(args).output() {
+    match command(program, args).output() {
         Ok(out) => {
             let mut text = String::from_utf8_lossy(&out.stdout).trim().to_string();
             let err = String::from_utf8_lossy(&out.stderr).trim().to_string();
@@ -79,7 +108,7 @@ pub fn docker_prune() -> ToolResult {
 
 /// Emplacement du cache de compilation Go (`go env GOCACHE`).
 pub fn go_cache_dir() -> Option<PathBuf> {
-    if let Ok(out) = Command::new("go").args(["env", "GOCACHE"]).output() {
+    if let Ok(out) = command("go", &["env", "GOCACHE"]).output() {
         if out.status.success() {
             let text = String::from_utf8_lossy(&out.stdout).trim().to_string();
             if !text.is_empty() {

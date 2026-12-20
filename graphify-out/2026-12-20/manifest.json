@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "src/app.rs": {
-    "mtime": 1797721608.0553286,
-    "seen": 1797723000.7633183,
-    "ast_hash": "2f9cd3fc83d3c6b80d3b6846413899f0",
+    "mtime": 1797725348.635677,
+    "seen": 1797725386.7368731,
+    "ast_hash": "0d908052576b5745d3117a7a74121adb",
     "semantic_hash": ""
   },
   "src/clean.rs": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   ".github/workflows/release.yml": {
-    "mtime": 1797722993.6451166,
-    "seen": 1797723000.7632816,
-    "ast_hash": "013583e34669601ab41aa4e4aad23fd5",
+    "mtime": 1797723527.5084007,
+    "seen": 1797725386.7368164,
+    "ast_hash": "4181a22f24c286beeac56b2ae8247f43",
     "semantic_hash": ""
   },
   ".releaserc.json": {
@@ -251,10 +251,10 @@
     "ast_hash": "6b3edf89b7bf025c6e72df7d29a8da23",
     "semantic_hash": ""
   },
-  "Capture d'\u00e9cran_20261219_231310.png": {
-    "mtime": 1797722948.7295656,
-    "seen": 1797723000.7633417,
-    "ast_hash": "cb766dcdb9ceca6feae346075424d1a7",
+  "Capture d'\u00e9cran_20261220_000121.png": {
+    "mtime": 1797725041.5824609,
+    "seen": 1797725386.73691,
+    "ast_hash": "da2f34affe4540ca13c96b0927ed62a5",
     "semantic_hash": ""
   },
   "package-lock.json": {

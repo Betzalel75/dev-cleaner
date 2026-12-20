@@ -1,17 +1,17 @@
 # Graph Report - dev-cleaner  (2026-12-20)
 
 ## Corpus Check
-- 24 files · ~25,906 words
+- 24 files · ~26,015 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 8 file(s) not represented in the graph (top: .slint 3, (none) 2, .desktop 1)
 
 ## Summary
-- 348 nodes · 638 edges · 26 communities (13 shown, 13 thin omitted)
+- 350 nodes · 646 edges · 26 communities (13 shown, 13 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 15 edges (avg confidence: 0.64)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `023dda5d`
+- Built from commit: `15c70cd7`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -75,7 +75,7 @@ Cohesion: 0.15
 Nodes (22): artifact(), clean_items(), CleanResult, dry_run_ne_touche_rien(), echec_sur_chemin_manquant(), Outcome, Deleted, Failed (+14 more)
 
 ### Community 2 - "scan.rs"
-Cohesion: 0.09
+Cohesion: 0.08
 Nodes (30): ajout_et_doublons(), aller_retour_complet(), compatibilite_paths_conf_python(), Config, config_dir(), developpement_du_tilde(), Exclusions, expand_tilde() (+22 more)
 
 ### Community 4 - "with"
@@ -87,12 +87,12 @@ Cohesion: 0.15
 Nodes (6): artifact(), color(), HeadlessPlatform, main(), settle(), snapshot()
 
 ### Community 6 - "rules.rs"
-Cohesion: 0.14
+Cohesion: 0.15
 Nodes (6): badge_associe_au_type(), badge_for(), MAX_DEPTH, Rule, RULES, SKIP_DIRS
 
 ### Community 7 - "tools.rs"
 Cohesion: 0.28
-Nodes (10): commande_introuvable_erreur_propre(), docker_df(), docker_prune(), go_cache_dir(), go_cache_size(), go_clean_cache(), have_command(), is_executable() (+2 more)
+Nodes (12): command(), commande_introuvable_erreur_propre(), docker_df(), docker_prune(), go_cache_dir(), go_cache_size(), go_clean_cache(), have_command() (+4 more)
 
 ### Community 11 - "package.json"
 Cohesion: 0.11
@@ -133,10 +133,10 @@ _Questions this graph is uniquely positioned to answer:_
 - **What connects `dev-cleaner`, `ScanProgress`, `ScanDone` to the rest of the system?**
   _13 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `app.rs` be split into smaller, more focused modules?**
-  _Cohesion score 0.11250873515024458 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.11178451178451178 - nodes in this community are weakly interconnected._
 - **Why does `Msg` connect `app.rs` to `clean.rs`, `tools.rs`?**
-  _High betweenness centrality (0.025) - this node is a cross-community bridge._
+  _High betweenness centrality (0.024) - this node is a cross-community bridge._
 - **Should `scan.rs` be split into smaller, more focused modules?**
-  _Cohesion score 0.08599033816425121 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0841813135985199 - nodes in this community are weakly interconnected._
 - **Why does `jobs` connect `with` to `release.yml`?**
   _High betweenness centrality (0.020) - this node is a cross-community bridge._
