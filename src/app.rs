@@ -103,6 +103,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
                 ColorScheme::Light
             });
         app.set_has_roots(!s.config.roots.is_empty());
+        app.set_app_version(env!("CARGO_PKG_VERSION").into());
         if !s.config.warnings.is_empty() {
             app.set_startup_warning(s.config.warnings.join("\n").into());
         }

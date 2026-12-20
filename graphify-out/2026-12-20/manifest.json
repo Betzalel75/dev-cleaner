@@ -78,10 +78,10 @@
     "semantic_hash": "864ef5a22c620abeabbbc76541a3c4fa"
   },
   "src/tools.rs": {
-    "mtime": 1797702989.0,
-    "seen": 1797708199.2128766,
-    "ast_hash": "db618e13fa4d5ae7fe94c4679061507b",
-    "semantic_hash": "db618e13fa4d5ae7fe94c4679061507b"
+    "mtime": 1797727331.0490203,
+    "seen": 1797727365.6297626,
+    "ast_hash": "1c0ba38505573a00dbce836963e4b646",
+    "semantic_hash": ""
   },
   "tests/safety.rs": {
     "mtime": 1797720914.5178688,
@@ -174,15 +174,15 @@
     "semantic_hash": ""
   },
   "packaging/build.sh": {
-    "mtime": 1797718992.738331,
-    "seen": 1797719169.1299865,
-    "ast_hash": "1eb3a225ae0035d10a145c31b46e7365",
+    "mtime": 1797729370.85131,
+    "seen": 1797729507.6714635,
+    "ast_hash": "8e1056797850619daf1352a860e5ddf8",
     "semantic_hash": ""
   },
   "packaging/flatpak/io.github.betzalel75.DevCleaner.yml": {
-    "mtime": 1797718986.8902047,
-    "seen": 1797719169.129989,
-    "ast_hash": "c74cb8302fa02a2644bcea8e2eec9ce7",
+    "mtime": 1797727331.02502,
+    "seen": 1797727365.6297512,
+    "ast_hash": "4c60112320586bc577372a7625d5f32d",
     "semantic_hash": ""
   },
   "scripts/update-version.mjs": {
@@ -249,12 +249,6 @@
     "mtime": 1797718858.4668005,
     "seen": 1797719169.1299696,
     "ast_hash": "6b3edf89b7bf025c6e72df7d29a8da23",
-    "semantic_hash": ""
-  },
-  "Capture d'\u00e9cran_20261220_000121.png": {
-    "mtime": 1797725041.5824609,
-    "seen": 1797725386.73691,
-    "ast_hash": "da2f34affe4540ca13c96b0927ed62a5",
     "semantic_hash": ""
   },
   "package-lock.json": {

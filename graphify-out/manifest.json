@@ -18,15 +18,15 @@
     "semantic_hash": "adb813044317f389f2767dcf5d3c7130"
   },
   "examples/screenshot.rs": {
-    "mtime": 1797710535.9781568,
-    "seen": 1797710590.4184294,
-    "ast_hash": "12be59b5b048d06b2857426ef2db8122",
+    "mtime": 1797729749.6869571,
+    "seen": 1797729780.0843697,
+    "ast_hash": "70e3d21040c92e82ebf7880b0c966e56",
     "semantic_hash": ""
   },
   "src/app.rs": {
-    "mtime": 1797725348.635677,
-    "seen": 1797725386.7368731,
-    "ast_hash": "0d908052576b5745d3117a7a74121adb",
+    "mtime": 1797729749.6869571,
+    "seen": 1797729780.0843756,
+    "ast_hash": "1a47d19b8a564f12a14f6c2f5281e4e8",
     "semantic_hash": ""
   },
   "src/clean.rs": {

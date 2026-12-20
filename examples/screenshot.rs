@@ -74,6 +74,7 @@ fn main() {
     // ------------------------------------------------------------------
     // Données de démonstration
     // ------------------------------------------------------------------
+    app.set_app_version(env!("CARGO_PKG_VERSION").into());
     app.set_has_roots(true);
     app.set_has_artifacts(true);
     app.set_artifact_label("8".into());
