@@ -76,7 +76,7 @@ build_flatpak() {
   local repo="$flatpak_dir/repo"
 
   if ! command -v flatpak-builder >/dev/null 2>&1; then
-    echo "flatpak-builder est requis" >&2
+    echo "flatpak-builder est requis (sudo apt install flatpak-builder appstream-compose)" >&2
     exit 1
   fi
 

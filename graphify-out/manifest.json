@@ -174,9 +174,9 @@
     "semantic_hash": ""
   },
   "packaging/build.sh": {
-    "mtime": 1797718992.738331,
-    "seen": 1797719169.1299865,
-    "ast_hash": "1eb3a225ae0035d10a145c31b46e7365",
+    "mtime": 1797729370.85131,
+    "seen": 1797729507.6714635,
+    "ast_hash": "8e1056797850619daf1352a860e5ddf8",
     "semantic_hash": ""
   },
   "packaging/flatpak/io.github.betzalel75.DevCleaner.yml": {
@@ -249,12 +249,6 @@
     "mtime": 1797718858.4668005,
     "seen": 1797719169.1299696,
     "ast_hash": "6b3edf89b7bf025c6e72df7d29a8da23",
-    "semantic_hash": ""
-  },
-  "Capture d'\u00e9cran_20261220_003341.png": {
-    "mtime": 1797726894.749982,
-    "seen": 1797727365.6297674,
-    "ast_hash": "f40a165976238dd2a684476cb0444154",
     "semantic_hash": ""
   },
   "package-lock.json": {
