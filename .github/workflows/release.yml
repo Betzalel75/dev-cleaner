@@ -55,6 +55,8 @@ jobs:
     needs: semantic-release
     if: needs.semantic-release.outputs.published == 'true'
     runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ needs.semantic-release.outputs.version }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -75,6 +77,14 @@ jobs:
       - uses: Swatinem/rust-cache@v2
         with:
           key: ubuntu-24.04
+
+      - name: Verify Cargo.toml version matches the release tag
+        run: |
+          version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)"
+          if [ "$version" != "$VERSION" ]; then
+            echo "Cargo.toml déclare la version ${version}, la release est ${VERSION}" >&2
+            exit 1
+          fi
 
       - name: Show Rust versions
         run: |
