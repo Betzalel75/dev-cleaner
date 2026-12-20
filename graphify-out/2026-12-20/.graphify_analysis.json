@@ -1,0 +1,394 @@
+{
+  "communities": {
+    "0": [
+      "channel",
+      "componenthandle",
+      "duration",
+      "exclusionentry",
+      "model",
+      "refcell",
+      "rootentry",
+      "sender",
+      "src_app",
+      "src_app_add_exclusion",
+      "src_app_add_root",
+      "src_app_artifact_item",
+      "src_app_confirm_clean",
+      "src_app_enter_tools_view",
+      "src_app_handle_msg",
+      "src_app_invert_selection",
+      "src_app_models",
+      "src_app_msg",
+      "src_app_msg_cleandone",
+      "src_app_msg_cleanprogress",
+      "src_app_msg_dockerdf",
+      "src_app_msg_dockerprune",
+      "src_app_msg_goclean",
+      "src_app_msg_gosize",
+      "src_app_msg_scandone",
+      "src_app_msg_scanfound",
+      "src_app_msg_scanprogress",
+      "src_app_open_confirm",
+      "src_app_protect_item",
+      "src_app_refresh_exclusions",
+      "src_app_refresh_protections",
+      "src_app_refresh_roots",
+      "src_app_refresh_selection",
+      "src_app_refresh_totals",
+      "src_app_remove_exclusion",
+      "src_app_remove_root",
+      "src_app_render_tool_output",
+      "src_app_rs_appwindow",
+      "src_app_rs_artifactitem",
+      "src_app_rs_platformerror",
+      "src_app_run",
+      "src_app_set_all_selected",
+      "src_app_set_model_rows",
+      "src_app_start_scan",
+      "src_app_toggle_item",
+      "src_app_uistate",
+      "t",
+      "vecmodel"
+    ],
+    "1": [
+      "src_clean",
+      "src_clean_artifact",
+      "src_clean_clean_items",
+      "src_clean_cleanresult",
+      "src_clean_dry_run_ne_touche_rien",
+      "src_clean_echec_sur_chemin_manquant",
+      "src_clean_outcome",
+      "src_clean_outcome_deleted",
+      "src_clean_outcome_failed",
+      "src_clean_outcome_simulated",
+      "src_clean_suppression_reelle",
+      "src_report",
+      "src_report_arithmetique_avant_apres_recupere",
+      "src_report_echec_partiel_re_mesure_sur_le_disque",
+      "src_report_report",
+      "src_report_report_build",
+      "src_report_result",
+      "src_report_simulation_rapporte_ce_qui_serait_recupere",
+      "src_scan_artifact",
+      "tempdir",
+      "tests_safety",
+      "tests_safety_assert_project_intact",
+      "tests_safety_by_project",
+      "tests_safety_le_nettoyage_ne_supprime_jamais_les_sources",
+      "tests_safety_make_project",
+      "tests_safety_nettoyage_selectif_ne_supprime_que_les_selectionnes",
+      "tests_safety_touch"
+    ],
+    "2": [
+      "component",
+      "fs",
+      "pathbuf",
+      "src_config",
+      "src_config_ajout_et_doublons",
+      "src_config_aller_retour_complet",
+      "src_config_compatibilite_paths_conf_python",
+      "src_config_config",
+      "src_config_config_add_exclusion",
+      "src_config_config_add_root",
+      "src_config_config_dir",
+      "src_config_config_load",
+      "src_config_config_load_from",
+      "src_config_config_remove_exclusion",
+      "src_config_config_remove_root",
+      "src_config_config_save",
+      "src_config_config_save_to",
+      "src_config_developpement_du_tilde",
+      "src_config_expand_tilde",
+      "src_config_home_dir",
+      "src_config_load_lines",
+      "src_config_load_roots",
+      "src_config_load_settings",
+      "src_config_motifs_glob",
+      "src_config_protections",
+      "src_config_write"
+    ],
+    "3": [
+      "argparse",
+      "dataclasses",
+      "dev_cleaner",
+      "dev_cleaner_candidate",
+      "dev_cleaner_configure",
+      "dev_cleaner_detect",
+      "dev_cleaner_directory_size",
+      "dev_cleaner_docker_menu",
+      "dev_cleaner_go_menu",
+      "dev_cleaner_has_marker",
+      "dev_cleaner_human_size",
+      "dev_cleaner_load_roots",
+      "dev_cleaner_main",
+      "dev_cleaner_print_candidates",
+      "dev_cleaner_rationale_2",
+      "dev_cleaner_remove_selected",
+      "os",
+      "path",
+      "pathlib",
+      "reportitem",
+      "shutil",
+      "src_app_confirm_item",
+      "src_app_report_item",
+      "subprocess",
+      "sys"
+    ],
+    "4": [
+      "hashset",
+      "src_config_exclusions",
+      "src_config_exclusions_is_protected",
+      "src_config_exclusions_new",
+      "src_config_glob_match",
+      "src_config_normalize",
+      "src_scan",
+      "src_scan_artefacts_proteges_par_exclusion",
+      "src_scan_detecte_les_ecosystemes_connus",
+      "src_scan_directory_size",
+      "src_scan_find_project_root",
+      "src_scan_ignore_liens_symboliques_et_repertoires_exclus",
+      "src_scan_is_real_dir",
+      "src_scan_ne_descend_pas_dans_les_artefacts",
+      "src_scan_project_markers",
+      "src_scan_respecte_la_profondeur_maximale",
+      "src_scan_scan_roots",
+      "src_scan_scanstats",
+      "src_scan_taille_d_un_repertoire",
+      "src_scan_touch"
+    ],
+    "5": [
+      "examples_screenshot",
+      "examples_screenshot_artifact",
+      "examples_screenshot_color",
+      "examples_screenshot_headlessplatform",
+      "examples_screenshot_headlessplatform_create_window_adapter",
+      "examples_screenshot_main",
+      "examples_screenshot_rs_appwindow",
+      "examples_screenshot_rs_artifactitem",
+      "examples_screenshot_rs_platformerror",
+      "examples_screenshot_snapshot",
+      "minimalsoftwarewindow",
+      "modelrc",
+      "platform",
+      "rc",
+      "repaintbuffertype",
+      "windowadapter"
+    ],
+    "6": [
+      "src_rules",
+      "src_rules_badge_associe_au_type",
+      "src_rules_badge_for",
+      "src_rules_composants_artefacts",
+      "src_rules_detect_toolchain",
+      "src_rules_has_marker",
+      "src_rules_is_artifact_component",
+      "src_rules_marqueurs_vides_toujours_valides",
+      "src_rules_max_depth",
+      "src_rules_outil_inconnu",
+      "src_rules_outil_selon_le_verrou",
+      "src_rules_rule",
+      "src_rules_rules",
+      "src_rules_skip_dirs",
+      "super"
+    ],
+    "7": [
+      "command",
+      "src_tools",
+      "src_tools_commande_introuvable_erreur_propre",
+      "src_tools_detection_de_commandes",
+      "src_tools_docker_df",
+      "src_tools_docker_prune",
+      "src_tools_go_cache_dir",
+      "src_tools_go_cache_size",
+      "src_tools_go_clean_cache",
+      "src_tools_have_command",
+      "src_tools_is_executable",
+      "src_tools_run",
+      "src_tools_toolresult"
+    ],
+    "8": [
+      "human_size",
+      "src_sizefmt",
+      "src_sizefmt_formatage_des_tailles",
+      "src_sizefmt_human_size"
+    ],
+    "9": [
+      "build",
+      "build_main"
+    ],
+    "10": [
+      "src_main",
+      "src_main_main"
+    ],
+    "11": [
+      "claude_claude_md"
+    ],
+    "12": [
+      "claude_md"
+    ],
+    "13": [
+      "docs_screenshots_01_analyse"
+    ],
+    "14": [
+      "docs_screenshots_02_confirmation"
+    ],
+    "15": [
+      "docs_screenshots_03_rapport"
+    ],
+    "16": [
+      "docs_screenshots_04_rapport_simulation"
+    ],
+    "17": [
+      "docs_screenshots_05_outils"
+    ],
+    "18": [
+      "docs_screenshots_06_parametres"
+    ],
+    "19": [
+      "pkg_dev_cleaner"
+    ],
+    "20": [
+      "readme_md"
+    ],
+    "21": [
+      "src_lib"
+    ]
+  },
+  "cohesion": {
+    "0": 0.13297872340425532,
+    "1": 0.15384615384615385,
+    "2": 0.13230769230769232,
+    "3": 0.14,
+    "4": 0.19473684210526315,
+    "5": 0.16666666666666666,
+    "6": 0.1523809523809524,
+    "7": 0.28205128205128205,
+    "8": 0.5,
+    "9": 1.0,
+    "10": 1.0,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 1.0,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 1.0,
+    "17": 1.0,
+    "18": 1.0,
+    "19": 1.0,
+    "20": 1.0,
+    "21": 1.0
+  },
+  "gods": [
+    {
+      "id": "src_app_run",
+      "label": "run()",
+      "degree": 21
+    },
+    {
+      "id": "src_app_models",
+      "label": "Models",
+      "degree": 20
+    },
+    {
+      "id": "src_app_uistate",
+      "label": "UiState",
+      "degree": 18
+    },
+    {
+      "id": "src_app_msg",
+      "label": "Msg",
+      "degree": 17
+    },
+    {
+      "id": "src_scan_scan_roots",
+      "label": "scan_roots()",
+      "degree": 13
+    },
+    {
+      "id": "src_app_handle_msg",
+      "label": "handle_msg()",
+      "degree": 12
+    },
+    {
+      "id": "src_config_config",
+      "label": "Config",
+      "degree": 11
+    },
+    {
+      "id": "src_app_refresh_selection",
+      "label": "refresh_selection()",
+      "degree": 10
+    },
+    {
+      "id": "src_app_start_scan",
+      "label": "start_scan()",
+      "degree": 9
+    },
+    {
+      "id": "src_app_set_model_rows",
+      "label": "set_model_rows()",
+      "degree": 9
+    }
+  ],
+  "surprises": [
+    {
+      "source": "by_project()",
+      "target": "Artifact",
+      "source_files": [
+        "tests/safety.rs",
+        "src/scan.rs"
+      ],
+      "confidence": "INFERRED",
+      "relation": "references",
+      "why": "inferred connection - not explicitly stated in source; connects across different repos/directories"
+    },
+    {
+      "source": "Msg",
+      "target": "CleanResult",
+      "source_files": [
+        "src/app.rs",
+        "src/clean.rs"
+      ],
+      "confidence": "INFERRED",
+      "relation": "references",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "Msg",
+      "target": "Artifact",
+      "source_files": [
+        "src/app.rs",
+        "src/scan.rs"
+      ],
+      "confidence": "INFERRED",
+      "relation": "references",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "Msg",
+      "target": "ToolResult",
+      "source_files": [
+        "src/app.rs",
+        "src/tools.rs"
+      ],
+      "confidence": "INFERRED",
+      "relation": "references",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    },
+    {
+      "source": "UiState",
+      "target": "Artifact",
+      "source_files": [
+        "src/app.rs",
+        "src/scan.rs"
+      ],
+      "confidence": "INFERRED",
+      "relation": "references",
+      "why": "inferred connection - not explicitly stated in source; bridges separate communities"
+    }
+  ],
+  "tokens": {
+    "input": 10509,
+    "output": 1879
+  }
+}

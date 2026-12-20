@@ -15,9 +15,10 @@ import {
 
 export component AppWindow inherits Window {
     title: "dev-cleaner : nettoyage des artefacts de développement";
+    icon: @image-url("../packaging/linux/icons/hicolor/256x256/apps/io.github.betzalel75.DevCleaner.png");
     background: Theme.bg;
-    width: 1020px;
-    height: 680px;
+    preferred-width: 1020px;
+    preferred-height: 680px;
 
     // ==== État exposé à Rust ====
     in-out property <int> view: 0;

@@ -65,6 +65,9 @@ struct UiState {
 
 pub fn run() -> Result<(), slint::PlatformError> {
     let app = AppWindow::new()?;
+    // Associe la fenêtre au fichier .desktop pour l'icône et la barre des tâches
+    // (notamment sous Wayland, où l'icône de fenêtre n'est pas transmise).
+    let _ = slint::set_xdg_app_id("io.github.betzalel75.DevCleaner");
     let (tx, rx) = channel::<Msg>();
 
     let models = Models {
